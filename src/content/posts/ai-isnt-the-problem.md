@@ -37,7 +37,7 @@ The risk isn't using AI. It's using it **without configuring it**.
 
 ## Why it guesses
 
-Point an agent at a bare folder and it sees what the code *does*. It doesn't see why it was written that way, what changed last month, or the rule everyone on the team just *knows*. So it fills the gaps with whatever looks most plausible, and plausible is exactly the problem.
+Point an agent at a bare folder and it sees what the code *does*. It doesn't see why it was written that way, what changed last month, or the rule everyone on the team just *knows*. So it fills the gaps with a guess.
 
 We have to remember, LLMs are somewhere between predictive text and a dice roll probability engine. They take one of the most likely next words, one at a time, with some randomness thrown in. They have no idea what path is right, only which is *plausible*. So if we want *right*, we have to set them up for success.
 
@@ -63,11 +63,11 @@ None of these are fancy binary files or executables; they're markdown/text files
 
 ## Summary
 
-There are layers of controls for Claude, and I'm sure each of the alternatives has its own like-for-like mechanics as they all compete for global dominance. But the first step to getting any AI assistant to understand you is the same: tell it what you're talking about. You wouldn't let a new starter loose on your stuff without an induction, so why are so many of us doing exactly that with these agents?
+There are layers of controls for Claude, and I'm sure each of the alternatives has its own like-for-like mechanics as they all compete for global dominance. But the first step to getting any AI assistant to understand you is the same: tell it what you're talking about. You wouldn't let a new starter loose on your stuff without at least handing them the notebook, so why are so many of us doing exactly that with these agents?
 
 If you take nothing else away:
 
-- **Assume it remembers nothing you only *said*.** If it matters, write it down (in the notebook).
+- **Assume it remembers nothing you only *said* in the chat.** If it matters, write it in the notebook.
 - **Keep the first page short.** It's read every session, so every line costs.
 - **Put the rest in pages it can look up** when the task calls for them.
 - **When it gets something wrong, fix the notes, not just the answer.** Otherwise you'll be correcting it again tomorrow.

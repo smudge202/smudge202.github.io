@@ -46,7 +46,7 @@ What helps is that the first failing test is usually the *composition* test: can
 
 ## Making it readable
 
-Component tests have a reputation for being long, and fair enough. Starting a host, arranging a user, stubbing an outbound call and making a request is a lot of ceremony to repeat in every test. The answer is the same one we'd use on production code: give the ceremony a name, and move it out of the way.
+Component tests have a reputation for being long, and fair enough. Starting a host, arranging a user, stubbing an outbound call and making a request is a lot of ceremony to repeat in every test. The answer is exactly what we'd do in production code: give the ceremony a name, and move it out of the way.
 
 I've been doing that with a Given/When/Then pattern for years, and in October I finally published it as a library: [**FluentGwt**](https://github.com/smudge202/fluentgwt). It's on NuGet, targets both .NET 10 and .NET 11, and runs on xunit v3. Each fact is a single expression that reads like the behaviour it pins down.
 
@@ -144,7 +144,7 @@ A test project needs very little:
 
 - Run it with `dotnet test --solution YourSolution.slnx`.
 
-> *Note: xunit v3's default package runs on Microsoft.Testing.Platform rather than VSTest, so leave out `Microsoft.NET.Test.Sdk`. And put `global.json` at the repository root, not beside the solution: `dotnet` looks for it from the directory you run from, upwards. Each of those cost me a failed run to find, so you don't have to.*
+> *Note: xunit v3's default package runs on Microsoft.Testing.Platform rather than VSTest, so leave out `Microsoft.NET.Test.Sdk`. And the root really does mean the root, not beside the solution: `dotnet` looks for `global.json` from the directory you run from, upwards. Each of those cost me a failed run to find, so you don't have to.*
 
 ## When a unit test still earns its place
 

@@ -18,7 +18,7 @@ If you want to see how often your AI assistant of choice is ignoring that polite
 
 There's a line from the UK's National Cyber Security Centre I keep [coming back to](https://www.ncsc.gov.uk/blogs/vibe-check-ai-may-replace-saas-but-not-for-a-while). The aim, they say, is to restrict AI using "known controls implemented in rules and code, rather than expecting an AI to limit another AI".
 
-In other words, don't ask the model to police itself. Put something in the way. A notebook means "I forgot" is less likely to end up in the incident post-mortem. But what if we simply never gave the new starter the tools to drop the production database in the first place?
+In other words, don't ask the model to police itself. Put something in the way. A notebook means "I forgot" is less likely to end up in the incident post-mortem. But what if we simply never gave the new starter the tools to do it in the first place?
 
 That's possible because the agent never actually *does* anything itself. It runs inside a *harness*: the program that carries out its requests on your machine (Claude Code, in my case). Every action the agent wants to take, whether that's running a command, reading a file or editing one, is a *tool call*: a request the harness can carry out, or refuse. It's the equivalent of setting up your new starter's machine before handing it to them; give them what they need and no more.
 
@@ -122,8 +122,8 @@ So test your guard by watching it block something, not by reading that it should
 
 None of this makes the agent trustworthy. It makes the agent's *mistakes* survivable, which is a far more achievable goal. Your setup will look different from mine, and it should, but if I were starting again tomorrow I'd:
 
-- **Enforce, don't ask.** Write the rules in the notebook, then put something in the way of the ones that really matter.
-- **Layer your guards,** because each one sees something the others can't.
+- **Enforce, don't ask.** Write the rules in the notebook, then make the ones that really matter impossible to break.
+- **Layer your guards,** because no single one sees everything.
 - **Fail closed,** so a broken guard is loud rather than invisible.
 - **Log what matched, never what was said.**
 - **When a guard trips, treat it as feedback:** fix the notebook, or have the supervisor fix the guard, never by switching it off.
