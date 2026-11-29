@@ -99,7 +99,7 @@ This is where it got humbling. I'd built my two buildings, and a couple of thing
 
 **Where a sign-in is kept isn't who you are.** This is the one that matters most, because it fails silently. Picture every tool grabbing a badge from a key cabinet on its way in. Grab it from the wrong cabinet and nothing complains: the badge works, the doors open, every command succeeds. They're just the wrong building's doors. So these days, signing in picks the cabinet and the account together, in one step, and each launcher checks whose badge it's wearing before it starts. A badge it doesn't recognise means it doesn't start at all: the same *fail closed* rule as the guards.
 
-> ⚠️ Warning: a tool working perfectly is not evidence it's working *as you*. Check the identity a tool reports, not just that it works. And check where each tool really keeps its sign-in: shared password stores and cached sign-ins can outlive any folder change. [check: this keeps the keyring lesson in general terms only. Happy with that?]
+> ⚠️ Warning: a tool working perfectly is not evidence it's working *as you*. Check the identity a tool reports, not just that it works. And check where each tool really keeps its sign-in: shared password stores and cached sign-ins can outlive any folder change.
 
 ## Short contracts
 
