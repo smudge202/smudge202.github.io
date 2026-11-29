@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { postsIn } from '../lib/posts';
+
+const posts = await postsIn('dev');
+---
+
+<BaseLayout>
+	<PostList posts={posts} />
+</BaseLayout>

@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../site.config';
+---
+
+<BaseLayout title="About">
+	<h1>About</h1>
+	<div class="prose">
+		<p>Senior .NET developer and long-time advocate of clean code.</p>
+		<p>
+			I'd rather you judge what I know by what I write than by a list of keywords, so the posts are the best
+			introduction.
+		</p>
+		<h2>Contact</h2>
+		<p><a href={site.links.email}>blog@devbot.net</a></p>
+	</div>
+</BaseLayout>

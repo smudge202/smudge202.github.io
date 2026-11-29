@@ -1,0 +1,83 @@
+---
+import '../styles/global.css';
+import { site } from '../site.config';
+
+interface Props {
+	title?: string;
+	description?: string;
+	noindex?: boolean;
+	math?: boolean;
+	type?: 'website' | 'article';
+}
+
+const { title, description = site.description, noindex = false, math = false, type = 'website' } = Astro.props;
+const pageTitle = title ? `${title} | ${site.title}` : `${site.title}: ${site.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en-GB">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<link rel="icon" href="/favicon.ico" sizes="48x48" />
+		<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+		<link rel="alternate" type="application/rss+xml" title={site.title} href="/feed.xml" />
+		<link rel="sitemap" href="/sitemap-index.xml" />
+		{noindex && <meta name="robots" content="noindex" />}
+		<meta property="og:type" content={type} />
+		<meta property="og:title" content={title ?? site.title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={new URL('/gremlin-512.jpg', Astro.site)} />
+		<meta name="twitter:card" content="summary" />
+		{math && <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" crossorigin="anonymous" />}
+		{
+			site.cloudflareAnalyticsToken && (
+				<script
+					is:inline
+					defer
+					src="https://static.cloudflareinsights.com/beacon.min.js"
+					data-cf-beacon={JSON.stringify({ token: site.cloudflareAnalyticsToken })}
+				/>
+			)
+		}
+	</head>
+	<body>
+		<header class="site-header">
+			<div class="container">
+				<a class="brand" href="/">
+					<span class="brand-name">{site.title}</span>
+					<span class="brand-tagline">{site.tagline}</span>
+				</a>
+				<nav class="site-nav" aria-label="Main">
+					<a href="/" aria-current={path === '/' ? 'page' : undefined}>Posts</a>
+					<a href="/about/" aria-current={path === '/about/' ? 'page' : undefined}>About</a>
+					<a href="/feed.xml">RSS</a>
+				</nav>
+			</div>
+		</header>
+		<main>
+			<div class="container">
+				<slot />
+			</div>
+		</main>
+		<footer class="site-footer">
+			<div class="container">
+				<span>© {new Date().getFullYear()} {site.author}</span>
+				<nav aria-label="Elsewhere">
+					<a href="/personal/">Personal</a>
+					<a href={site.links.github}>GitHub</a>
+					<a href={site.links.linkedin}>LinkedIn</a>
+					<a href={site.links.stackoverflow}>Stack Overflow</a>
+					<a href={site.links.email}>Email</a>
+				</nav>
+			</div>
+		</footer>
+	</body>
+</html>
