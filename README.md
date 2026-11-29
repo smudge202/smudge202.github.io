@@ -23,10 +23,10 @@ npm run build    # static site in dist/
 | `drafts/` | Unfinished drafts from the old blog | Not built |
 
 A post goes live when its `pubDate` arrives, so a post can be committed ahead and dated for a
-future Sunday. The deploy workflow also runs every Sunday at 07:00 UTC to publish whatever is due,
-and opens a "No post queued for next Sunday" issue when nothing is dated within the following
-week. `node scripts/queue-check.mjs 7` runs the same check locally. `npm run dev` shows future and
-draft posts.
+future day. The deploy workflow also runs daily at 07:00 UTC to publish whatever is due. On
+Sundays it opens a "Fewer than two posts queued for the coming week" issue when fewer than two
+posts are dated within the following seven days. `node scripts/queue-check.mjs 7 2` runs the same
+check locally. `npm run dev` shows future and draft posts.
 
 A post's URL is its file name, so a new post's slug must not reuse an archived one. Adding a file
 to `src/content/archive/` also means adding its path to `src/archived-paths.mjs`, which keeps it out

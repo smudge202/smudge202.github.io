@@ -3,6 +3,7 @@ import { join } from 'node:path';
 
 const postsDir = 'src/content/posts';
 const days = Number(process.argv[2] ?? 7);
+const minimum = Number(process.argv[3] ?? 1);
 const now = Date.now();
 const horizon = now + days * 24 * 60 * 60 * 1000;
 
@@ -16,9 +17,10 @@ const queued = readdirSync(postsDir, { recursive: true })
 	})
 	.filter(({ date, draft }) => !draft && date > now && date <= horizon);
 
-if (queued.length > 0) {
-	console.log(`Queued within ${days} days: ${queued.map(({ file }) => file).join(', ')}`);
+const summary = `${queued.length} queued within ${days} days (want ${minimum})`;
+if (queued.length >= minimum) {
+	console.log(`${summary}: ${queued.map(({ file }) => file).join(', ')}`);
 } else {
-	console.log(`Nothing queued within ${days} days.`);
+	console.log(`${summary}${queued.length ? `: ${queued.map(({ file }) => file).join(', ')}` : ''}`);
 	process.exitCode = 1;
 }
