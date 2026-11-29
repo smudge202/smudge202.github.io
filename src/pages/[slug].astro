@@ -2,22 +2,22 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Giscus from '../components/Giscus.astro';
-import { publishedPosts } from '../lib/posts';
+import { allPosts, isLive } from '../lib/posts';
 import { formatDate } from '../lib/dates';
 
 export async function getStaticPaths() {
-	const posts = (await publishedPosts()).map((entry) => ({
+	const posts = (await allPosts()).map((entry) => ({
 		params: { slug: entry.id },
-		props: { kind: 'post' as const, entry },
+		props: { kind: 'post' as const, entry, preview: !isLive(entry) },
 	}));
 	const archived = (await getCollection('archive')).map((entry) => ({
 		params: { slug: entry.id },
-		props: { kind: 'archive' as const, entry },
+		props: { kind: 'archive' as const, entry, preview: false },
 	}));
 	return [...posts, ...archived];
 }
 
-const { kind, entry } = Astro.props;
+const { kind, entry, preview } = Astro.props;
 const { Content } = await render(entry);
 const { title, pubDate, tags } = entry.data;
 const isArchived = kind === 'archive';
@@ -25,9 +25,10 @@ const description = kind === 'post' ? entry.data.description : `Archived post fr
 const update = kind === 'archive' ? entry.data.update : undefined;
 const math = kind === 'archive' && entry.data.math;
 const updated = kind === 'post' ? entry.data.updatedDate : undefined;
+const draft = kind === 'post' && entry.data.draft;
 ---
 
-<BaseLayout title={title} description={description} noindex={isArchived} math={math} type="article">
+<BaseLayout title={title} description={description} noindex={isArchived || preview} math={math} type="article">
 	<article>
 		<h1>{title}</h1>
 		<div class="post-meta">
@@ -43,6 +44,18 @@ const updated = kind === 'post' ? entry.data.updatedDate : undefined;
 				)
 			}
 		</div>
+		{
+			preview && (
+				<aside class="archived-banner">
+					<strong>Preview, not yet published.</strong>
+					<p>
+						{draft
+							? 'This is a draft. It may change a lot before it goes out.'
+							: `Scheduled for ${formatDate(pubDate)}. Please don't share the link around until then.`}
+					</p>
+				</aside>
+			)
+		}
 		{
 			isArchived && (
 				<aside class="archived-banner">
@@ -63,5 +76,5 @@ const updated = kind === 'post' ? entry.data.updatedDate : undefined;
 			<Content />
 		</div>
 	</article>
-	{!isArchived && <Giscus />}
+	{!isArchived && !preview && <Giscus />}
 </BaseLayout>

@@ -28,6 +28,8 @@ Sundays it opens a "Fewer than two posts queued for the coming week" issue when 
 posts are dated within the following seven days. `node scripts/queue-check.mjs 7 2` runs the same
 check locally. `npm run dev` shows future and draft posts.
 
+A post that is still `draft: true` or dated in the future is a **preview**: it is built at its usual `/<slug>/` URL so the link can be shared for review, but it carries `noindex`, a "not yet published" banner and no comments, and it stays off the home page, the feed and the sitemap. Anyone with the link can read it, and the repository is public anyway, so anything nobody should see belongs outside `src/content/posts`. HTML comments in posts are stripped from the built pages.
+
 A post's URL is its file name, so a new post's slug must not reuse an archived one. Adding a file
 to `src/content/archive/` also means adding its path to `src/archived-paths.mjs`, which keeps it out
 of the sitemap.

@@ -1,11 +1,13 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 
-type Section = CollectionEntry<'posts'>['data']['section'];
+type Post = CollectionEntry<'posts'>;
+type Section = Post['data']['section'];
 
-const newestFirst = (a: CollectionEntry<'posts'>, b: CollectionEntry<'posts'>) =>
-	b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
+const newestFirst = (a: Post, b: Post) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf();
 
-const isLive = ({ data }: CollectionEntry<'posts'>) => !data.draft && data.pubDate.valueOf() <= Date.now();
+export const isLive = ({ data }: Post) => !data.draft && data.pubDate.valueOf() <= Date.now();
+
+export const allPosts = async () => (await getCollection('posts')).sort(newestFirst);
 
 export const publishedPosts = async () =>
 	(await getCollection('posts', (post) => import.meta.env.DEV || isLive(post))).sort(newestFirst);

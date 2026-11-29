@@ -5,9 +5,11 @@ import { unified } from '@astrojs/markdown-remark';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import { archivedPaths } from './src/archived-paths.mjs';
-import { postLastModified } from './src/post-dates.mjs';
+import { postLastModified, previewPaths } from './src/post-dates.mjs';
+import { remarkStripComments } from './src/remark-strip-comments.mjs';
 
 const lastModified = postLastModified();
+const hiddenFromSitemap = [...archivedPaths, ...previewPaths()];
 const postDates = Object.values(lastModified).map((date) => date.valueOf());
 const newestPost = postDates.length ? new Date(Math.max(...postDates)) : undefined;
 const slugOf = (url) => new URL(url).pathname.replace(/^\/|\/$/g, '');
@@ -18,7 +20,7 @@ export default defineConfig({
 	integrations: [
 		mdx(),
 		sitemap({
-			filter: (page) => !archivedPaths.some((path) => page.endsWith(path)),
+			filter: (page) => !hiddenFromSitemap.some((path) => page.endsWith(path)),
 			serialize: (item) => {
 				const slug = slugOf(item.url);
 				const date = slug === '' ? newestPost : lastModified[slug];
@@ -28,7 +30,7 @@ export default defineConfig({
 	],
 	markdown: {
 		processor: unified({
-			remarkPlugins: [remarkMath],
+			remarkPlugins: [remarkStripComments, remarkMath],
 			rehypePlugins: [rehypeKatex],
 		}),
 		shikiConfig: {

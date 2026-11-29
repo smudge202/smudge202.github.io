@@ -6,15 +6,28 @@ const frontMatterDate = (source, key) => {
 	return value ? new Date(value) : undefined;
 };
 
+const readPosts = (directory) =>
+	readdirSync(directory)
+		.filter((file) => /\.mdx?$/.test(file))
+		.map((file) => {
+			const source = readFileSync(join(directory, file), 'utf8');
+			const pubDate = frontMatterDate(source, 'pubDate');
+			const draft = /^draft:\s*true\s*$/m.test(source);
+			return {
+				slug: file.replace(/\.mdx?$/, ''),
+				lastModified: frontMatterDate(source, 'updatedDate') ?? pubDate,
+				live: !draft && pubDate !== undefined && pubDate.valueOf() <= Date.now(),
+			};
+		});
+
 export const postLastModified = (directory = 'src/content/posts') =>
 	Object.fromEntries(
-		readdirSync(directory)
-			.filter((file) => /\.mdx?$/.test(file))
-			.map((file) => {
-				const source = readFileSync(join(directory, file), 'utf8');
-				const draft = /^draft:\s*true\s*$/m.test(source);
-				const date = frontMatterDate(source, 'updatedDate') ?? frontMatterDate(source, 'pubDate');
-				return [file.replace(/\.mdx?$/, ''), draft ? undefined : date];
-			})
-			.filter(([, date]) => date && !Number.isNaN(date.valueOf()) && date.valueOf() <= Date.now()),
+		readPosts(directory)
+			.filter(({ live, lastModified }) => live && lastModified && !Number.isNaN(lastModified.valueOf()))
+			.map(({ slug, lastModified }) => [slug, lastModified]),
 	);
+
+export const previewPaths = (directory = 'src/content/posts') =>
+	readPosts(directory)
+		.filter(({ live }) => !live)
+		.map(({ slug }) => `/${slug}/`);
