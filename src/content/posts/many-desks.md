@@ -33,7 +33,7 @@ The rule of thumb I use is to put each piece of guidance at the widest level whe
 
 Each desk belongs to one project; it's private by default, and that's exactly what you want. A project for one purpose shouldn't be reading another project's conventions, let alone its data.
 
-But sometimes two desks genuinely need the same page: a coding standard, a release checklist, a shared set of skills. The tempting move is to photocopy it onto both desks. Within a month you've got two versions, and nobody knows which one is right.
+But sometimes two desks genuinely need the same page: a coding standard, a release checklist, a shared set of skills. The tempting move is to photocopy it onto both desks, and we've already seen where photocopies end up.
 
 So don't photocopy it. Leave a post-it on each desk instead: "go to the filing cupboard, pull out the pink binder, read that". The page lives in exactly one place, with one owner, and every desk that needs it just points there. Fix the page in the binder once and every desk that points to it is fixed. (In practice, the post-it is a link: one folder on disk, linked into each place that needs it, rather than a copy dropped into each.)
 
@@ -47,8 +47,6 @@ Two things fall out of that:
 The same goes for permissions. Each desk can carry its own list of what's allowed and what's bricked up, so one desk's new starter can be handed keys that would be far too generous anywhere else.
 
 That's the deny rules from [the guards post](/three-guards/), applied per desk. And because a deny always beats an allow, a desk can tighten what the handbook allows, but never quietly loosen what the handbook forbids.
-
-> ⚠️ Warning: a page that's photocopied rather than pointed to is a rule that will drift. If two desks need the same thing, give it one home.
 
 ## Remember that root folder?
 
