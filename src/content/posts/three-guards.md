@@ -3,7 +3,6 @@ title: Don't ask the AI to behave. Stop it misbehaving.
 description: An instruction file is a polite note on the fridge. Hooks and deny rules turn it into a lock. Three layers of control, why no single one is enough, and why every one of them should break safe.
 pubDate: 2026-12-02
 tags: [ai, claude, workflow, security]
-draft: true
 ---
 
 In [my last post](/ai-isnt-the-problem/) I handed our AI new starter a notebook: a first page of house rules they read every morning, and a stack of pages they look up when the task calls for it. It's the single biggest improvement you can make to how an agent behaves.
