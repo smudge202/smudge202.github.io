@@ -22,6 +22,12 @@ npm run build    # static site in dist/
 | `src/content/archive/` | Posts from 2015–2019, kept so old links still work | At their original `/<slug>/` URL with an "archived" banner, `noindex`, out of the sitemap, no comments. Set `update:` to link a rewritten version |
 | `drafts/` | Unfinished drafts from the old blog | Not built |
 
+A post goes live when its `pubDate` arrives, so a post can be committed ahead and dated for a
+future Sunday. The deploy workflow also runs every Sunday at 07:00 UTC to publish whatever is due,
+and opens a "No post queued for next Sunday" issue when nothing is dated within the following
+week. `node scripts/queue-check.mjs 7` runs the same check locally. `npm run dev` shows future and
+draft posts.
+
 A post's URL is its file name, so a new post's slug must not reuse an archived one. Adding a file
 to `src/content/archive/` also means adding its path to `src/archived-paths.mjs`, which keeps it out
 of the sitemap.

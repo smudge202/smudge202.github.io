@@ -3,6 +3,8 @@ name: Deploy
 on:
   push:
     branches: [master]
+  schedule:
+    - cron: '0 7 * * 0'
   workflow_dispatch:
 
 permissions:
@@ -40,3 +42,28 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  queue:
+    if: github.event_name != 'push'
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - id: check
+        run: node scripts/queue-check.mjs 7
+        continue-on-error: true
+      - if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: No post queued for next Sunday
+        run: |
+          open=$(gh issue list --state open --search "\"$TITLE\" in:title" --json number --jq length)
+          if [ "$open" = 0 ]; then
+            gh issue create --title "$TITLE" --body "Nothing in src/content/posts is dated within the next 7 days. Queue a post with a future pubDate (a Sunday) to keep the weekly cadence."
+          fi
