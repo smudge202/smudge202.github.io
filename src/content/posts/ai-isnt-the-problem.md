@@ -2,6 +2,7 @@
 title: AI isn't the problem; running it with the defaults is
 description: The fair objections to AI coding agents all point the same way. Not at abstaining, but at setting the thing up properly, starting with what it knows and when.
 pubDate: 2026-11-29
+updatedDate: 2026-11-29
 tags: [ai, claude, workflow]
 ---
 
@@ -66,7 +67,7 @@ There are layers of controls for Claude, and I'm sure each of the alternatives h
 
 If you take nothing else away:
 
-- **Assume it remembers nothing you only *said*.** If it matters, write it down.
+- **Assume it remembers nothing you only *said*.** If it matters, write it down (in the notebook).
 - **Keep the first page short.** It's read every session, so every line costs.
 - **Put the rest in pages it can look up** when the task calls for them.
 - **When it gets something wrong, fix the notes, not just the answer.** Otherwise you'll be correcting it again tomorrow.
