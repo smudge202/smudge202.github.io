@@ -1,0 +1,67 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Giscus from '../components/Giscus.astro';
+import { publishedPosts } from '../lib/posts';
+import { formatDate } from '../lib/dates';
+
+export async function getStaticPaths() {
+	const posts = (await publishedPosts()).map((entry) => ({
+		params: { slug: entry.id },
+		props: { kind: 'post' as const, entry },
+	}));
+	const archived = (await getCollection('archive')).map((entry) => ({
+		params: { slug: entry.id },
+		props: { kind: 'archive' as const, entry },
+	}));
+	return [...posts, ...archived];
+}
+
+const { kind, entry } = Astro.props;
+const { Content } = await render(entry);
+const { title, pubDate, tags } = entry.data;
+const isArchived = kind === 'archive';
+const description = kind === 'post' ? entry.data.description : `Archived post from ${pubDate.getUTCFullYear()}.`;
+const update = kind === 'archive' ? entry.data.update : undefined;
+const math = kind === 'archive' && entry.data.math;
+const updated = kind === 'post' ? entry.data.updatedDate : undefined;
+---
+
+<BaseLayout title={title} description={description} noindex={isArchived} math={math} type="article">
+	<article>
+		<h1>{title}</h1>
+		<div class="post-meta">
+			<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+			{updated && <span>Updated {formatDate(updated)}</span>}
+			{
+				tags.length > 0 && (
+					<ul class="tags">
+						{tags.map((tag) => (
+							<li>{tag}</li>
+						))}
+					</ul>
+				)
+			}
+		</div>
+		{
+			isArchived && (
+				<aside class="archived-banner">
+					<strong>Archived, written in {pubDate.getUTCFullYear()}.</strong>
+					<p>
+						Kept so old links keep working. The tooling and code have moved on, and so have some of my opinions.
+						{update && (
+							<>
+								{' '}
+								There's an <a href={update}>up to date version</a>.
+							</>
+						)}
+					</p>
+				</aside>
+			)
+		}
+		<div class="prose">
+			<Content />
+		</div>
+	</article>
+	{!isArchived && <Giscus />}
+</BaseLayout>

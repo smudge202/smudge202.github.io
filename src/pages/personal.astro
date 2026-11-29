@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostList from '../components/PostList.astro';
+import { postsIn } from '../lib/posts';
+
+const posts = await postsIn('personal');
+---
+
+<BaseLayout title="Personal" description="The occasional post that isn't about code.">
+	<h1>Personal</h1>
+	<p class="post-meta">The occasional post that isn't about code.</p>
+	{posts.length > 0 ? <PostList posts={posts} /> : <p>Nothing here yet.</p>}
+</BaseLayout>
