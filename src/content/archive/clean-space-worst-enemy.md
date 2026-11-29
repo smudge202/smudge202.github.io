@@ -41,7 +41,7 @@ _The following sections use [cucumber](https://cucumber.io/)/[gherkin](https://g
 
 #### Golden Path
 
-```cucumber
+```gherkin
 Scenario: Name is unique
 Given the name "HMSC Enterprise" has not been used before
 When a user tries to name their vehicle "HMSC Enterprise"
@@ -61,7 +61,7 @@ The next scenario inevitably needs to look at how to handle the case of a vehicl
 
 At this point, I could of course display the typical _"Sorry, that name is already used"_ message, but I've decided to introduce a game mechanic to make resolving these conflicts more interesting. These name's can instead be considered [_intangible assets_](https://en.wikipedia.org/wiki/Intangible_asset) held by a player, which can be traded and negotiated. With this in mind, let's look at a _non-unique_ scenario.
 
-```cucumber
+```gherkin
 Scenario: Name has been used by same faction without transfer authority
 Given the name "HMSC Enterprise" has been registered to the "Earth" authorities by the player "Incurus"
 And "Incurus" has not given authority to use the name "HMSC Enterprise" to "Smudge"

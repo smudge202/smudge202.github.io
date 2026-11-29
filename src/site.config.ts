@@ -18,4 +18,4 @@ export const site = {
 	cloudflareAnalyticsToken: '',
 } as const;
 
-export const giscusConfigured = site.giscus.repoId !== '' && site.giscus.categoryId !== '';
+export const giscusConfigured = Boolean(site.giscus.repoId && site.giscus.categoryId);
