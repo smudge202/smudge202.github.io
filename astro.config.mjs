@@ -7,6 +7,7 @@ import rehypeKatex from 'rehype-katex';
 import { archivedPaths } from './src/archived-paths.mjs';
 import { postLastModified, previewPaths } from './src/post-dates.mjs';
 import { remarkStripComments } from './src/remark-strip-comments.mjs';
+import { remarkCodeTabs } from './src/remark-code-tabs.mjs';
 
 const lastModified = postLastModified();
 const hiddenFromSitemap = [...archivedPaths, ...previewPaths()];
@@ -30,7 +31,7 @@ export default defineConfig({
 	],
 	markdown: {
 		processor: unified({
-			remarkPlugins: [remarkStripComments, remarkMath],
+			remarkPlugins: [remarkStripComments, remarkCodeTabs, remarkMath],
 			rehypePlugins: [rehypeKatex],
 		}),
 		shikiConfig: {

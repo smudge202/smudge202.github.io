@@ -366,3 +366,56 @@ pre {
 	overflow-x: auto;
 	overflow-y: hidden;
 }
+
+.code-tabs {
+	margin: 0 0 1.15em;
+}
+
+.code-tabs-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 2px;
+	border-bottom: 1px solid var(--line);
+}
+
+.code-tabs-list [role='tab'] {
+	font: inherit;
+	font-size: 0.88rem;
+	color: var(--muted);
+	background: none;
+	border: 0;
+	border-bottom: 2px solid transparent;
+	margin-bottom: -1px;
+	padding: 6px 12px;
+	cursor: pointer;
+}
+
+.code-tabs-list [role='tab']:hover {
+	color: var(--ink);
+}
+
+.code-tabs-list [role='tab'][aria-selected='true'] {
+	color: var(--accent);
+	border-bottom-color: var(--accent);
+}
+
+.code-tab-label {
+	font-size: 0.88rem;
+	color: var(--muted);
+	margin: 0 0 0.4em;
+}
+
+.prose .code-tab pre {
+	margin-bottom: 0.8em;
+}
+
+.code-tabs.is-tabbed .code-tab-label {
+	display: none;
+}
+
+.code-tabs.is-tabbed .code-tab pre {
+	margin: 0;
+	border-top-left-radius: 0;
+	border-top-right-radius: 0;
+	border-top: 0;
+}
