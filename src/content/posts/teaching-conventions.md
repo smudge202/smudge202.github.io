@@ -106,6 +106,116 @@ A conventions file isn't finished; it's maintained, the same way the code is.
 
 It's also only loaded when it's needed. A file that size is a lot to carry around, so it lives as a *skill*: the agent sees a one-line description all the time and reads the whole thing only when it's about to write or review C#.
 
+## In practice
+
+Most of what follows is lifted straight from my own conventions skill and repositories rather than written for the post, trimmed to fit. The git commands and the build check I re-ran while writing this, and both turned up something worth knowing.
+
+### Gathering the evidence
+
+The corpus is only worth having if it's genuinely yours, and git can do most of the filtering. Something like the following:
+
+```bash
+git log --no-merges --before=2025-01-01 --author=you@example.com --author=you@old-job.example --stat
+```
+
+Two traps, both of which I walked straight into on this very blog's history:
+
+- **You've committed under more than one address.** Filtering this blog by the address I use now finds *none* of my commits from before 2025; every one of them was made under an older address. Git takes as many `--author` flags as you like and matches any of them, so list every address you've ever used.
+- **Your name isn't always your hand any more.** Commits made with an agent's help go in under your name. A trailer such as `Assisted-by:` marks them, and git can leave those out, but every tool and team marks them differently, if at all. The only filter I trust completely is a date: pick the point you started working with an agent and stop there. That's why my skill's newest evidence is from 2024.
+
+For a file shared with teammates, `git blame` counts the lines each author wrote:
+
+```bash
+git blame --line-porcelain src/Thing.cs | grep '^author-mail' | sort | uniq -c
+```
+
+### A prompt to start from
+
+With the evidence gathered, a starting brief might read as follows. It has the lessons from this post baked in, including the tiebreaker that went wrong:
+
+```text
+I want a conventions skill for how I write C#, derived from my own code rather than my memory.
+
+Evidence: the repositories below, using only commits by these addresses, made before 2025-01-01. In shared repositories, use git blame so a teammate's lines aren't mistaken for mine.
+
+For every rule, write a principle (why I want it) and a convention (how it's expressed in C# today). Tag each rule with where it came from: a repository and year, a blog post, or "derived" if it follows from a principle with no evidence behind it.
+
+Anything forced by a framework, written for an interview or a client, or that was simply how C# was written at the time is an era artefact, not a preference. List those separately.
+
+Where my code and my words disagree, don't pick a winner. Ask me, and record my answer in a dated rulings table at the bottom.
+```
+
+### What the file looks like
+
+The provenance tags sit at the top, so every rule can say where it came from in a word or two. Trimmed, mine read like this (it calls me "the developer" throughout, which I've grown oddly fond of):
+
+```markdown
+Provenance tags: **[blog]** smudge202.github.io 2015–17 · **[2018]** two libraries the developer led · **[2019–20]** the developer's own slices of a large multi-service team platform · **[2024]** the developer's most recent own-hand code, a web application · **[2026]** ruled by the developer on 2026-08-31 · **[derived]** followed from a principle, no corpus evidence.
+```
+
+The era artefacts are a single paragraph near the end, because all they need to do is stop the agent bringing them back:
+
+```markdown
+## Era artefacts — seen in the corpus, not conventions
+
+`ConfigureAwait(false)` in application code · injecting `IOptions<T>` without unwrapping · mutable `{ get; set; }` results and public unsealed options · block-scoped namespaces · `Startup` classes · FluentAssertions ≤5, xunit v2, `Microsoft.NET.Test.Sdk` · SpecFlow (tried in 2019 and dropped within weeks for the C# DSL) · `// TODO`s and `// ReSharper disable once` comments in work-in-progress team code · extension classes in Microsoft's namespaces.
+```
+
+And the rulings log. Here are a few rows from the first two sittings, including the one this whole post was about, and two more the draft had backwards:
+
+```markdown
+## Rulings — 2026-08-31
+
+| | Ruling |
+|---|---|
+| Interface `I` prefix | **Anti-`I`.** Corpus prefixes are forced or diplomatic. Previous entry reversed. |
+| Age artefacts | **Not conventions.** Preferences stand; their C# expression gets modernised. |
+
+## Rulings — 2026-10-08
+
+| | Ruling |
+|---|---|
+| Indentation | **Tabs.** The earlier "4 spaces" was wrong. |
+| Primary constructors on classes | **Preferred.** The earlier derived ban is reversed. |
+```
+
+The register of settled disagreements from earlier is itself just a ruling, telling the agent where to keep it:
+
+```markdown
+| A repository's convention contradicts a principle here | **Follow the repository, and tell the developer**, naming the rule and the principle it overrides. Never override silently. |
+| Repeated divergences | **Raise each once.** Decisions go in a divergence register in the workspace's memory, at repository or workspace level; registered divergences are followed without comment. |
+```
+
+### Let the tools enforce what they can
+
+Tabs, and a good few other rules besides, live in an `.editorconfig` instead. This excerpt is from my FluentGwt repository:
+
+```ini
+root = true
+
+[*]
+indent_style = tab
+
+[*.cs]
+csharp_style_namespace_declarations = file_scoped:error
+csharp_style_var_for_built_in_types = true:error
+csharp_style_var_when_type_is_apparent = true:error
+csharp_style_var_elsewhere = true:error
+```
+
+On its own, an `.editorconfig` mostly informs your editor. These two lines in a `Directory.Build.props` make the build enforce it:
+
+```xml
+<Project>
+	<PropertyGroup>
+		<EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+	</PropertyGroup>
+</Project>
+```
+
+To check, I wrote a small class the 2015 way, block-scoped namespace and explicit types, and built it against those settings on .NET 11. The build refused it with two errors (IDE0161 and IDE0007); the same class written today's way built cleanly. That's two rules an agent can't get wrong for longer than one build.
+
 ## Summary
 
 You don't need a thousand lines to get most of the benefit. If you wanted to try this tomorrow, I'd:
