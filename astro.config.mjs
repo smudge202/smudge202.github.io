@@ -8,6 +8,7 @@ import { archivedPaths } from './src/archived-paths.mjs';
 import { postLastModified, previewPaths } from './src/post-dates.mjs';
 import { remarkStripComments } from './src/remark-strip-comments.mjs';
 import { remarkCodeTabs } from './src/remark-code-tabs.mjs';
+import { remarkInPractice } from './src/remark-in-practice.mjs';
 
 const lastModified = postLastModified();
 const hiddenFromSitemap = [...archivedPaths, ...previewPaths()];
@@ -31,7 +32,7 @@ export default defineConfig({
 	],
 	markdown: {
 		processor: unified({
-			remarkPlugins: [remarkStripComments, remarkCodeTabs, remarkMath],
+			remarkPlugins: [remarkStripComments, remarkCodeTabs, remarkInPractice, remarkMath],
 			rehypePlugins: [rehypeKatex],
 		}),
 		shikiConfig: {

@@ -419,3 +419,39 @@ pre {
 	border-top-right-radius: 0;
 	border-top: 0;
 }
+
+.in-practice {
+	margin: 2em 0;
+	border: 1px solid var(--line);
+	border-radius: 8px;
+	background: var(--surface);
+}
+
+.in-practice > summary {
+	cursor: pointer;
+	padding: 0.9em 1.1em;
+	color: var(--muted);
+	list-style-position: inside;
+}
+
+.in-practice > summary strong {
+	color: var(--ink);
+}
+
+.in-practice > summary:hover strong,
+.in-practice[open] > summary strong {
+	color: var(--accent);
+}
+
+.in-practice[open] > summary {
+	border-bottom: 1px solid var(--line);
+}
+
+.in-practice > :not(summary) {
+	margin-left: 1.1rem;
+	margin-right: 1.1rem;
+}
+
+.in-practice > :nth-child(2) {
+	margin-top: 1.1em;
+}
