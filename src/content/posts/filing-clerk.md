@@ -85,6 +85,161 @@ The beauty of it is that the alarm doesn't care *how* the change got in. I don't
 
 > ⚠️ Warning: an alarm that isn't watching anything looks exactly like a quiet building. Know exactly which doors and windows it covers.
 
+## In practice
+
+The real clerk runs to a few hundred lines, most of them the checks and the alarm. The heart of it, though, is small enough to show in full, and it works. Here's a toy clerk with the two tools from earlier, tested in both languages against Claude Code 2.1.335.
+
+### The clerk
+
+Install the MCP SDK into a `.claude/clerk` folder in your project (`npm install @modelcontextprotocol/sdk zod` there, or `pip install mcp`), then save this alongside it as `clerk.mjs` (or `clerk.py`):
+
+```js tab="Node.js"
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { resolve, sep } from "node:path";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { z } from "zod";
+
+const roots = process.argv.slice(2).map((root) => resolve(root) + sep);
+if (roots.length === 0) {
+	console.error("The clerk needs at least one folder it may file in.");
+	process.exit(1);
+}
+
+const versionOf = (path) => (existsSync(path) ? createHash("sha256").update(readFileSync(path)).digest("hex") : "new");
+const allowed = (path) => roots.some((root) => resolve(path).startsWith(root));
+const reply = (value) => ({ content: [{ type: "text", text: JSON.stringify(value, null, 2) }] });
+
+const clerk = new McpServer({ name: "clerk", version: "1.0.0" }, {
+	instructions: "This clerk is the only way to change files here. Sign files out with stage_files, then hand them back with land_files. Never write files any other way, the shell included.",
+});
+
+clerk.registerTool("stage_files", {
+	description: "Sign files out before changing them. Returns each file's content and the version you'll need to land it.",
+	inputSchema: { paths: z.array(z.string()) },
+}, async ({ paths }) => reply(paths.map((path) => ({
+	path,
+	version: versionOf(path),
+	content: existsSync(path) ? readFileSync(path, "utf8") : "",
+}))));
+
+clerk.registerTool("land_files", {
+	description: "Hand changed files back, each with the version you signed it out at. They all land, or none do.",
+	inputSchema: { files: z.array(z.object({ path: z.string(), version: z.string(), content: z.string() })) },
+}, async ({ files }) => {
+	const refused = files.filter((file) => !allowed(file.path)).map((file) => file.path);
+	if (refused.length) return reply({ landed: false, reason: "I don't file there.", refused });
+	const moved = files.filter((file) => versionOf(file.path) !== file.version).map((file) => file.path);
+	if (moved.length) return reply({ landed: false, reason: "Someone got there first. Stage these again and redo your change on top.", moved });
+	for (const file of files) writeFileSync(`${file.path}.landing`, file.content);
+	for (const file of files) renameSync(`${file.path}.landing`, file.path);
+	return reply({ landed: true, files: files.map((file) => file.path) });
+});
+
+await clerk.connect(new StdioServerTransport());
+```
+
+```python tab="Python"
+import hashlib, os, sys
+from pathlib import Path
+from pydantic import BaseModel
+from mcp.server import MCPServer
+
+roots = [Path(root).resolve() for root in sys.argv[1:]]
+if not roots:
+	sys.exit("The clerk needs at least one folder it may file in.")
+
+def version_of(path):
+	return hashlib.sha256(Path(path).read_bytes()).hexdigest() if Path(path).exists() else "new"
+
+def allowed(path):
+	return any(Path(path).resolve().is_relative_to(root) for root in roots)
+
+class Change(BaseModel):
+	path: str
+	version: str
+	content: str
+
+clerk = MCPServer("clerk", instructions="This clerk is the only way to change files here. Sign files out with stage_files, then hand them back with land_files. Never write files any other way, the shell included.")
+
+@clerk.tool()
+def stage_files(paths: list[str]) -> list[dict]:
+	"""Sign files out before changing them. Returns each file's content and the version you'll need to land it."""
+	return [{"path": p, "version": version_of(p), "content": Path(p).read_bytes().decode() if Path(p).exists() else ""} for p in paths]
+
+@clerk.tool()
+def land_files(files: list[Change]) -> dict:
+	"""Hand changed files back, each with the version you signed it out at. They all land, or none do."""
+	refused = [f.path for f in files if not allowed(f.path)]
+	if refused:
+		return {"landed": False, "reason": "I don't file there.", "refused": refused}
+	moved = [f.path for f in files if version_of(f.path) != f.version]
+	if moved:
+		return {"landed": False, "reason": "Someone got there first. Stage these again and redo your change on top.", "moved": moved}
+	for f in files:
+		Path(f"{f.path}.landing").write_bytes(f.content.encode())
+	for f in files:
+		os.replace(f"{f.path}.landing", f.path)
+	return {"landed": True, "files": [f.path for f in files]}
+
+clerk.run()
+```
+
+Let's break down what's happening here. The folders the clerk may file in come in on the command line, and with none, it refuses to start. `stage_files` hands back each file's content along with its version: a hash of what's on disk, or `new` for a file that doesn't exist yet. `land_files` checks *every* file before it writes *any*: one outside the allowed folders, or one that's moved since it was signed out, and nothing lands. Only then does it write each file to a temporary copy and swap them all in, which is close enough to all-or-nothing for a toy. And the `instructions` tell every session that the clerk exists and is the only way in. That last line matters more than it looks.
+
+### Hiring it
+
+The project's `.mcp.json` tells Claude Code how to start the clerk:
+
+```json tab="Node.js"
+{
+	"mcpServers": {
+		"clerk": { "command": "node", "args": [".claude/clerk/clerk.mjs", "."] }
+	}
+}
+```
+
+```json tab="Python"
+{
+	"mcpServers": {
+		"clerk": { "command": "python", "args": [".claude/clerk/clerk.py", "."] }
+	}
+}
+```
+
+And `.claude/settings.json` switches it on, lets its two tools run without asking, and takes the agent's own Edit and Write tools away:
+
+```json
+{
+	"enabledMcpjsonServers": ["clerk"],
+	"permissions": {
+		"allow": ["mcp__clerk__stage_files", "mcp__clerk__land_files"],
+		"deny": ["Edit", "Write", "NotebookEdit"]
+	}
+}
+```
+
+### Watch it say no
+
+To see a lost update stopped, I had a session sign a file out, overwrite it from the shell as a stand-in colleague, then try to hand back its own change against the version it had signed out:
+
+```json
+{
+	"landed": false,
+	"reason": "Someone got there first. Stage these again and redo your change on top.",
+	"moved": ["notes.txt"]
+}
+```
+
+The colleague's change was still in the file afterwards. Asked to land a file in the folder above the project, the clerk said "I don't file there", and nothing was written. The real clerk goes one better on conflicts and hands the newer version straight back; the toy just says which files moved, which costs the new starter one more `stage_files`.
+
+### The side door
+
+Before I added the `instructions` line, my first test went exactly the way I described earlier. Asked to change one word in a file, the session reached for its built-in Edit tool, got refused by the deny rule, and went straight for `sed` in the shell. It never even looked for the clerk. With the line in, every session I tried staged and landed through the clerk without being told.
+
+But that line is a request, and you know how I feel about requests by now. The deny rule shuts the agent's own editing tools; the shell is still a side door. A badge reader like the one in [the guards post](/three-guards/) can refuse the obvious shell writes, but there are more ways to write a file from a shell than any pattern will catch. Which is exactly why the alarm exists: this clerk already knows the version of everything it files, so a ledger of those, checked before every prompt, gets you most of the way there.
+
 ## Summary
 
 What started as "please stop recompiling eleven times in nine seconds" turned into the most useful piece of my whole setup. If I were building it again tomorrow, I'd:
