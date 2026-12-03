@@ -82,6 +82,80 @@ Which is where most attempts go wrong. "Build me a kanban board for agents" gets
 
 Hand it that list (or, frankly, hand it this series) and you'll get a board that fits your team, rather than one your team has to fit around. Then treat it like anything else an agent wrote for you: read it, test it, and make sure it fails closed.
 
+## In practice
+
+You don't need to build anything to try the idea. The smallest whiteboard is that folder of plain files, plus a few house rules, and you can have it running in five minutes. I tested it against Claude Code 2.1.335 by doing exactly what this post is about: starting a task with one new starter, letting them go halfway through, and sending in a second to finish it.
+
+### The cards
+
+One markdown file per task, in a `board/` folder. Saved as `board/0001-dark-mode.md`:
+
+```markdown
+---
+status: todo
+owner:
+---
+
+# Add a dark mode toggle to the home page
+
+Readers want dark mode. Add a toggle button to `index.html` that switches the page between light and dark, and remembers the choice between visits.
+
+## Questions
+
+## Handover
+```
+
+### The rules
+
+And the rules that make it a board rather than a folder, in the project's `CLAUDE.md`:
+
+```markdown
+## The board
+
+- Tasks live in `board/`, one file per task. The file is the card; keep it up to date as you go.
+- Before starting a task, set its `status` to `doing` and its `owner` to the current date and time.
+- If you get stuck, add your question under `## Questions`, set `status` to `waiting`, and ask me in the chat.
+- Before you stop, for any reason, add a handover under `## Handover`, headed with the date and time: what you did, what you decided and why, what's left, and what the next person should read first. Then set `status` to `handed-over`, or `done` if it is.
+- Handovers stack up. Add yours below any earlier ones, and never edit or remove someone else's: they're the record of why.
+- When picking up a task, read its whole card before touching anything.
+```
+
+### A shift change
+
+I asked the first new starter to do only the dark theme's styling, then stop as though their page had filled up. Here's the handover they left, as written:
+
+```markdown
+### 2026-12-03 08:39 GMT
+
+**Did:** Added the dark theme CSS to `index.html`: a single rule, `body.dark { background: #121212; color: #e6e6e6; }`, placed after the existing `body` rule in the `<style>` block. Set the card to `doing` at the start and to `handed-over` at the end.
+
+**Decided:** Scoped the dark styles to a `body.dark` class rather than `prefers-color-scheme`, so the toggle can switch the theme explicitly and the user's choice can override the system setting. Left the light `body` rule untouched. Colours are a plain near-black background with light grey text, chosen for contrast and not checked against a palette.
+
+**Not done:** The toggle button and the script that adds/removes the `dark` class on `<body>` and saves the choice (e.g. to `localStorage`) are still to do. The page was not opened in a browser, so the CSS is verified by reading only.
+
+**Read first:** `index.html` (the `<style>` block), then this card's description. The next person should add the button and script, and confirm the theme persists across reloads.
+```
+
+The second new starter was told nothing but "pick up the task on the board and finish it". They read the card, added the button and the script, kept the first one's decisions, said so, and left a handover of their own underneath.
+
+The second-to-last rule wasn't there the first time I ran it. Without it, the second new starter finished the job perfectly well, then *replaced* the first handover with their own. The work was fine. The record of why was gone, which is the whole point of the notes. One more line, and the next run stacked them.
+
+> ⚠️ Warning: an agent tidying up will happily tidy away your history. If notes are meant to accumulate, say so.
+
+### When a folder isn't enough
+
+A folder of files has no way to hold a new starter at their desk while a question waits for you, and nothing stops two of them claiming the same card at once. That's the point to have Claude build you the real thing. Here's the list from earlier, filled in the way I'd hand it over (this brief I haven't run; the folder above I have):
+
+```text
+Build me a task board my Claude Code sessions can work through, as an MCP server.
+
+- Where the cards live: one markdown file per task in board/, exactly as now, so I can still read and edit them by hand.
+- States: todo, doing, waiting, handed-over, done. A session moves only its own task, and claiming a card someone else is doing fails.
+- A handover must say what was done, what was decided and why, what's left and what to read first. Refuse a handover missing any of those, and never let one edit an earlier one.
+- Questions come to me. Hold the session for up to ten minutes waiting for an answer, then park the task with a handover.
+- Write every card through the clerk's land_files tool, never directly. Fail closed: if the board can't be read, claim nothing.
+```
+
 ## Summary
 
 Running several agents at once isn't a matter of opening more terminals. It's a problem every team of humans already solved: a board everyone can see, notes that survive a shift change, and a place to ask questions. The agents just make the old mistakes faster. So, the short version:
