@@ -43,7 +43,7 @@ It also has an honest flaw. Some of the terms it watches for are ordinary Englis
 The second guard sits in front of every command the agent runs and every file it writes. It doesn't care what I typed. It cares what the agent is about to *do*.
 
 - It runs before every shell command and every write.
-- It catches commands that reach outside the folder the session belongs in, and wide searches that would sweep across folders they've no business in.
+- It catches commands that reach outside the folder the session belongs in, and the more obvious wide searches that would sweep across folders they've no business in.
 - It misses anything that doesn't go through a tool call.
 
 If the first guard is the receptionist, this one is the badge reader on every door. You got into the building; that doesn't mean you get into every room.
