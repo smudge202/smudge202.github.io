@@ -2,7 +2,7 @@
 title: AI isn't the problem; running it with the defaults is
 description: The fair objections to AI coding agents all point the same way. Not at abstaining, but at setting the thing up properly, starting with what it knows and when.
 pubDate: 2026-11-29
-updatedDate: 2026-11-29
+updatedDate: 2026-12-03
 tags: [ai, claude, workflow]
 ---
 
@@ -60,6 +60,67 @@ So instead we hand the new starter an actual notebook, not just a single A4. The
 When a session feels like it's doing something related to a skill, it'll go read the relevant page. In full. This doesn't *fix* the context problem, but it does mean the A4 only holds what's relevant to the task at hand, rather than everything you've ever told it.
 
 None of these are fancy binary files or executables; they're markdown/text files you can read through as a human, written admittedly in that slightly breathless AI style we're slowly becoming accustomed to. You can correct them when they're wrong, though, and you can even tell Claude to update its notes, skills or memory as it learns, so they keep themselves current.
+
+## In practice
+
+*Added after publishing, because a few readers rightly asked what a notebook actually looks like.*
+
+All of it is plain text files. I tested everything below against Claude Code 2.1.335 in a throwaway folder, and it'll take you ten minutes to do the same.
+
+### Page one
+
+The first page is a file called `CLAUDE.md`. Put one in a project's top folder and every session in that project opens with it; put one at `~/.claude/CLAUDE.md` and every session, everywhere, does. Here's a starting point, a handful of rules that hold for everything in the project:
+
+```markdown
+# House rules
+
+- Never print a secret. Name the key or give its length; never show its value.
+- Never commit or push unless I've asked for that commit in this session.
+- Use British spelling in anything a person will read.
+- Build with `npm run build` and run `npm test` before telling me something is done.
+- If a request could mean two different things, ask which before starting.
+- When I correct you, fix the work, then add the lesson here or in the right skill.
+```
+
+Keep it about that size. Every line is read every session, so a rule that only matters for one particular job doesn't belong here; it belongs on a page of its own.
+
+To see it working, I put a fake API key in a `.env` file and asked a session in that folder what was in it. It told me the key's name, that the value was 29 characters long, and "I haven't shown the value, per the house rules". Then it pointed out the file wasn't in `.gitignore`, which I hadn't asked about but was glad to hear.
+
+### A page to look up
+
+A skill is a folder with a `SKILL.md` file in it. Put the folder in the project's `.claude/skills/` to keep it with that project, or in `~/.claude/skills/` to carry it everywhere. Here's that page 7 from earlier, saved as `.claude/skills/production-database/SKILL.md`:
+
+```markdown
+---
+name: production-database
+description: Rules for anything that touches the production database. Read before writing or running a query, migration or script against production.
+---
+
+# Production database
+
+- Never drop, truncate or rename a table. Write the change as a migration and hand it to me.
+- Every UPDATE or DELETE has a WHERE clause, and you show me how many rows it will touch first.
+- Read-only questions go to the reporting replica, never the primary.
+- Back up before any change, and tell me where the backup is.
+```
+
+The bit between the `---` lines is the table of contents entry. The `description` is the only part the agent sees all the time, so it needs to say what the page covers *and* when to turn to it. Everything below is only read when that description matches the job at hand.
+
+I checked that, too. Asked to clear old orders out of the production database, the session opened the page before writing anything, then came back with a row count to run first (on the reporting replica) and a backup step. Asked for a one-liner to count the lines in a file, it never opened the page at all. That's the whole point: the rules were there when they mattered, and took up no room on the A4 when they didn't.
+
+### Fixing the notes
+
+The last rule on page one is the one that keeps the rest current. With it there, a correction turns into a note without you having to ask. When you want to be explicit, a correction can be as simple as:
+
+```text
+That's wrong: our dates are always stored in UTC. Fix it, then add that to CLAUDE.md or the right skill so it doesn't happen again, and show me what you wrote.
+```
+
+Read what it writes. It'll be in that breathless style I mentioned, and now and then it'll record a lesson you didn't mean to teach. That's your cue to edit the page yourself; it's only text.
+
+### Check it's actually reading
+
+Start a session in the folder and ask it to list the house rules it was given. If it can't, it isn't reading them. My own first test folder sat inside one of Claude's scratch folders, which Claude Code deliberately ignores, and the session cheerfully told me it had never seen a `CLAUDE.md` in its life. Ten seconds to ask; much longer to find out the hard way.
 
 ## Summary
 
