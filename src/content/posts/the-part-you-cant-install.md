@@ -39,7 +39,7 @@ That's the uncomfortable truth behind "why does yours make fewer mistakes?" Ofte
 
 When the agent gets something wrong, the instinct is to correct it and move on. Do that, and you'll be correcting the same thing next week.
 
-So I try to make every correction twice: once in the work, and once in the notebook. When a draft went out for review with a placeholder still in it, I didn't just remove the placeholder; I added a rule that no change gets handed over for committing while any placeholder remains. When the agent kept handing me commands that committed and pushed, when all I wanted was to stage the changes and do the rest myself, the fix wasn't "please don't do that again", it was a written preference it reads every session.
+So I try to make every correction twice: once in the work, and once in the notebook. When I caught a placeholder left in a draft, I didn't just remove it; I added a rule that no change gets handed over for committing while any placeholder remains. When the agent kept handing me commands that committed and pushed, when all I wanted was to stage the changes and do the rest myself, the fix wasn't "please don't do that again", it was a written preference it reads every session.
 
 Most of my setup is just the accumulated residue of that habit. The rules in my notebook are, almost without exception, mistakes that happened once.
 
@@ -68,6 +68,48 @@ Claude helps me draft and edit these posts, which makes this habit more importan
 Every so often, the most interesting thing you could write, or build, or ship, is on the wrong side of a line you drew earlier. A story that's a little too revealing. A shortcut through a control you put there for a reason.
 
 The agent will happily help you cross it, because you asked. The boundary only holds if *you* hold it, especially on the days it costs you a better paragraph.
+
+## In practice
+
+There's no config for managing. There is a residue, though, and it's worth seeing what it actually looks like. These are real, from my own setup, lightly trimmed.
+
+### A correction, written down
+
+Here are both rules from earlier, the placeholders and the staging, as Claude saved them the day I made them. Claude Code can keep notes like these itself, as *memories*: one small file per lesson, read back in later sessions. (The `!` is how you run a shell command yourself from inside a session.)
+
+```markdown
+---
+name: commit-handoff
+description: "How to hand commits to the developer in this repo: staging-only ! commands, commit message shown as plain text, never a -F file they can't see"
+---
+
+When handing over changes to commit, give `!` commands for **staging only** (`git add …`). Show the commit message as plain text in the reply, ready to paste. The developer runs the commit and push themselves.
+
+**Why:** on 2026-11-29 they said they don't like `!` commands for anything beyond staging, and a `commit -F <scratchpad file>` command left them unable to see which message it would use.
+**Never offer a commit message for a post that still contains a `[check: …]` or `[your story: …]` marker.** Grep for both first; if any remain, list them and say the post isn't ready to commit. Drafts are built as shareable previews, so a committed marker ships to reviewers.
+```
+
+Notice the shape: the rule, then **why**, with a date. The why is the line that earns its keep. A rule on its own gets followed to the letter and nowhere else; a rule with its reason gets applied to the next situation it never named.
+
+### Asking to be argued with
+
+The wording matters more than you'd think. Something like:
+
+```text
+Change the retry limit to 10. If you think that's a bad idea, say so and tell me why before you change anything.
+```
+
+The last four words are the important ones. Ask for the change and the disagreement in one breath, and the change can land first, at which point the conversation is about undoing it.
+
+### Keeping the last step
+
+When an agent has changed something for me, the change reaches me as a line like this, with the commit message alongside it to read:
+
+```text
+! git add src/content/posts/the-part-you-cant-install.md
+```
+
+Staging is the agent's job. The commit and the push are mine.
 
 ## So what can I actually share?
 
