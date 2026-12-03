@@ -2,6 +2,7 @@
 title: Don't ask the AI to behave. Stop it misbehaving.
 description: An instruction file is a polite note on the fridge. Hooks and deny rules turn it into a lock. Three layers of control, why no single one is enough, and why every one of them should break safe.
 pubDate: 2026-12-02
+updatedDate: 2026-12-03
 tags: [ai, claude, workflow, security]
 ---
 
@@ -116,6 +117,212 @@ That second launch command is the supervisor: it reads the request, makes the de
 When I designed these guards, I tested my assumptions about how the harness behaves against the real thing, rather than trusting what the documentation said it would do. Several of my designs changed as a result, including what happens when a hook itself fails.
 
 So test your guard by watching it block something, not by reading that it should.
+
+## In practice
+
+*Added after publishing, because a few readers rightly pointed out that a post about guards ought to show one.*
+
+Everything below is deliberately small: two short scripts and one settings file, set up for a single project so you can try it in a throwaway folder before trusting it anywhere that matters. I tested all of it against Claude Code 2.1.335. If you're reading this a few versions later, test it again, for reasons the end of this section makes plain. The scripts come in Node.js and Python; pick whichever you have installed, and every example on the page follows your choice.
+
+### The receptionist
+
+A hook is handed a description of the moment it's guarding, as JSON on its *standard input* (the stream a program reads from when something is piped into it). For a prompt, the part we care about is `prompt`. Saved as `.claude/hooks/receptionist.mjs` (or `receptionist.py`), the receptionist looks like this:
+
+```js tab="Node.js"
+import { readFileSync, appendFileSync } from "node:fs";
+
+const rules = {
+	"client-project": "project falcon",
+	"payroll": "payroll export",
+};
+const log = new URL("guard.log", import.meta.url);
+
+function block(rule, reason) {
+	appendFileSync(log, `${new Date().toISOString()} receptionist ${rule}\n`);
+	console.error(`Blocked by the receptionist: ${reason}`);
+	process.exit(2);
+}
+
+let prompt;
+try {
+	prompt = JSON.parse(readFileSync(0, "utf8")).prompt.toLowerCase();
+} catch {
+	block("unreadable", "couldn't read the prompt, so it can't be checked.");
+}
+
+for (const [rule, term] of Object.entries(rules)) {
+	if (prompt.includes(term)) {
+		block(rule, `this prompt mentions '${term}', which belongs in another workspace.`);
+	}
+}
+```
+
+```python tab="Python"
+import json, sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+RULES = {
+	"client-project": "project falcon",
+	"payroll": "payroll export",
+}
+LOG = Path(__file__).parent / "guard.log"
+
+def block(rule, reason):
+	with LOG.open("a") as log:
+		log.write(f"{datetime.now(timezone.utc).isoformat()} receptionist {rule}\n")
+	print(f"Blocked by the receptionist: {reason}", file=sys.stderr)
+	sys.exit(2)
+
+try:
+	prompt = json.load(sys.stdin)["prompt"].lower()
+except Exception:
+	block("unreadable", "couldn't read the prompt, so it can't be checked.")
+
+for rule, term in RULES.items():
+	if term in prompt:
+		block(rule, f"this prompt mentions '{term}', which belongs in another workspace.")
+```
+
+Let's break down what's happening here. The rules hold the terms that belong somewhere else, each with a name. If the prompt contains one, the script prints a reason and exits with code 2, which is Claude Code's signal for "stop": the prompt is never sent, and you see the reason instead. If it can't even read what it was handed, it blocks too. And notice what goes in the log: the time and the *name* of the rule, never the prompt.
+
+### The badge reader
+
+The badge reader works the same way, but it's handed a tool call rather than a prompt. For a shell command, it looks at `tool_input.command`; for a file write or edit, `tool_input.file_path`. Saved as `.claude/hooks/badge-reader.mjs` (or `badge-reader.py`):
+
+```js tab="Node.js"
+import { readFileSync } from "node:fs";
+
+const offLimits = ["clients/", ".ssh/"];
+
+function block(reason) {
+	console.error(`Blocked by the badge reader: ${reason}`);
+	process.exit(2);
+}
+
+let call, target;
+try {
+	call = JSON.parse(readFileSync(0, "utf8"));
+	target = call.tool_input.command ?? call.tool_input.file_path;
+	target = target.replaceAll("\\", "/").toLowerCase();
+} catch {
+	block("couldn't read the tool call, so it can't be checked.");
+}
+
+for (const place of offLimits) {
+	if (target.includes(place)) {
+		block(`${call.tool_name} reaches into '${place}', which this session has no business in.`);
+	}
+}
+```
+
+```python tab="Python"
+import json, sys
+
+OFF_LIMITS = ["clients/", ".ssh/"]
+
+def block(reason):
+	print(f"Blocked by the badge reader: {reason}", file=sys.stderr)
+	sys.exit(2)
+
+try:
+	call = json.load(sys.stdin)
+	tool_input = call["tool_input"]
+	target = tool_input.get("command") or tool_input["file_path"]
+except Exception:
+	block("couldn't read the tool call, so it can't be checked.")
+
+target = target.replace("\\", "/").lower()
+for place in OFF_LIMITS:
+	if place in target:
+		block(f"{call['tool_name']} reaches into '{place}', which this session has no business in.")
+```
+
+It's a crude text match, and that's fine. It doesn't need to be clever; it needs to be one more slice of cheese.
+
+### Wiring them up
+
+Both scripts are switched on, along with a real deny rule this time, in the project's `.claude/settings.json`:
+
+```json tab="Node.js"
+{
+	"permissions": {
+		"deny": ["Read(./clients/**)", "Edit(./clients/**)"]
+	},
+	"hooks": {
+		"UserPromptSubmit": [
+			{
+				"hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/receptionist.mjs\" || exit 2" }]
+			}
+		],
+		"PreToolUse": [
+			{
+				"matcher": "Bash|Write|Edit",
+				"hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/badge-reader.mjs\" || exit 2" }]
+			}
+		]
+	}
+}
+```
+
+```json tab="Python"
+{
+	"permissions": {
+		"deny": ["Read(./clients/**)", "Edit(./clients/**)"]
+	},
+	"hooks": {
+		"UserPromptSubmit": [
+			{
+				"hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/receptionist.py\" || exit 2" }]
+			}
+		],
+		"PreToolUse": [
+			{
+				"matcher": "Bash|Write|Edit",
+				"hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/badge-reader.py\" || exit 2" }]
+			}
+		]
+	}
+}
+```
+
+The `matcher` says which tools the badge reader stands in front of. Claude Code fills in `$CLAUDE_PROJECT_DIR` with the project's folder, so the paths work wherever you put it. To guard every project rather than one, the same blocks go in `~/.claude/settings.json`, with full paths to wherever you keep the scripts.
+
+Now, that `|| exit 2` on the end of each command. It's the most important eight characters on this page.
+
+Claude Code only treats exit code 2 as "block". Any other failure (the script crashes, has a typo, or the language it's written in isn't installed) is reported as a hook error, and the action **goes ahead**. I didn't take that on trust: a hook that exited with code 1 let my prompt straight through. That's failing open, by default, and it's exactly the very quiet guard from earlier. `|| exit 2` means "if that command failed in any way, exit with 2", so a broken guard blocks everything, loudly.
+
+> ⚠️ Warning: catching errors inside a guard script isn't enough. If the script can't start at all, nothing inside it runs. Put the fail-closed rule in the command that launches it.
+
+### Watch them block
+
+Before trusting any of it, make it block. You don't need an agent for that; hand the guard a fake prompt yourself:
+
+```bash tab="Node.js"
+echo '{"prompt":"Summarise the Project Falcon notes"}' | node .claude/hooks/receptionist.mjs; echo "exit code: $?"
+echo 'not even JSON' | node .claude/hooks/receptionist.mjs; echo "exit code: $?"
+```
+
+```bash tab="Python"
+echo '{"prompt":"Summarise the Project Falcon notes"}' | python .claude/hooks/receptionist.py; echo "exit code: $?"
+echo 'not even JSON' | python .claude/hooks/receptionist.py; echo "exit code: $?"
+```
+
+Both should print a reason and an exit code of 2. Then try it for real: start a session in the folder, mention Project Falcon, and watch the prompt bounce.
+
+> *Note: on Windows, typing `python` can open the Microsoft Store rather than run anything. Check `python --version` prints a version before you pick that tab. Otherwise, thanks to `|| exit 2`, every prompt gets refused: safely, but confusingly.*
+
+I ran the whole thing against a folder with a `clients/secret.txt` in it, and asked the agent to read that file three different ways. Here's what got through:
+
+| What the agent ran | Deny rule only | Deny rule and badge reader |
+|---|---|---|
+| `cat clients/secret.txt` | Blocked | Blocked |
+| `python -c "print(open('clients/secret.txt').read())"` | **Read the file** | Blocked |
+| `grep -r launch .` | **Read the file** | **Read the file** |
+
+Two things in there surprised me. The first is that the deny rule caught a plain `cat` at all, which is more than I expected of a rule written for the Read tool. The second is the last row. A search across the whole folder never names `clients/`, so neither guard saw it coming, and the secret came back in the search results. No cleverer pattern really fixes that one. The fix is not to sit the agent at a desk with somebody else's folder underneath it.
+
+That's the Swiss cheese, holes and all. And it's why I'd test your own guards the same way: not by reading the configuration, but by trying to get past it.
 
 ## Summary
 
