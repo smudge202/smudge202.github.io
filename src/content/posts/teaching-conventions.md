@@ -83,7 +83,7 @@ And once you're in the habit of writing down not just what you do, but why, and 
 
 At heart, it's a way of keeping any body of knowledge an agent relies on honest: say where each piece came from, keep a record of where it proved wrong, and never let a correction live only in the chat.
 
-The place I've pushed it furthest is my game mod, built in Arma Reforger's Workbench. Workbench is a moving target. Large parts of how it behaves are undocumented, and every game update can quietly change something we'd learned the hard way. So the notes my agents keep about it carry one more piece of provenance than my conventions do: *what it was proven against*.
+The place I've pushed it furthest is my game mod. The game's own editor is a moving target. Large parts of how it behaves are undocumented, and every game update can quietly change something we'd learned the hard way. So the notes my agents keep about it carry one more piece of provenance than my conventions do: *what it was proven against*.
 
 - **Every skill says which build of the game it was verified on.** Anything without a more specific stamp is only known to hold for that build.
 - **Every finding learned since carries the build it was proven on,** right next to the heading.
