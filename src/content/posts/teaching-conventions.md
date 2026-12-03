@@ -186,6 +186,30 @@ The register of settled disagreements from earlier is itself just a ruling, tell
 | Repeated divergences | **Raise each once.** Decisions go in a divergence register in the workspace's memory, at repository or workspace level; registered divergences are followed without comment. |
 ```
 
+### Stamped findings
+
+The notes on my game mod carry their provenance as a version rather than a source. The real ones are full of a game editor's internals, so here's the same shape moved somewhere more familiar: notes on a cake recipe that relies on a shop's own-brand flour, where the shop can change what's in the bag without telling anyone.
+
+The header says what the whole page was last proven against:
+
+```markdown
+> **Verified against:** the corner shop's own-brand self-raising flour, **blue bag**. Unstamped notes hold for that bag and are **unverified on any later one**.
+```
+
+Each finding learned since carries its own stamp, beside the note:
+
+```markdown
+- **One teaspoon of baking powder, not two.**  [green bag] The new bag already has more raising agent in it; two teaspoons dome and crack the top.
+```
+
+And when a finding turns out wrong, the correction says so, in plain sight, so nobody rediscovers the old mistake:
+
+```markdown
+This note used to say the green bag needs more milk; that was wrong, and the mistake is easy to repeat because the first green bag we tried was past its date.
+```
+
+Swap the flour for a library, a service or a game, and the bag for a version number, and that's exactly how mine read.
+
 ### Let the tools enforce what they can
 
 Tabs, and a good few other rules besides, live in an `.editorconfig` instead. This excerpt is from my FluentGwt repository:
