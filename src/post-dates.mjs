@@ -17,8 +17,17 @@ const readPosts = (directory) =>
 				slug: file.replace(/\.mdx?$/, ''),
 				lastModified: frontMatterDate(source, 'updatedDate') ?? pubDate,
 				live: !draft && pubDate !== undefined && pubDate.valueOf() <= Date.now(),
+				tags: frontMatterList(source, 'tags'),
 			};
 		});
+
+const frontMatterList = (source, key) =>
+	(new RegExp(`^${key}:\\s*\\[(.*)\\]\\s*$`, 'm').exec(source)?.[1] ?? '')
+		.split(',')
+		.map((value) => value.trim().replace(/^['"]|['"]$/g, ''))
+		.filter(Boolean);
+
+export const postIndex = (directory = 'src/content/posts') => readPosts(directory);
 
 export const postLastModified = (directory = 'src/content/posts') =>
 	Object.fromEntries(

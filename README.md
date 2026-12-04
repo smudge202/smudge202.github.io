@@ -30,6 +30,16 @@ check locally. `npm run dev` shows future and draft posts.
 
 A post that is still `draft: true` or dated in the future is a **preview**: it is built at its usual `/<slug>/` URL so the link can be shared for review, but it carries `noindex`, a "not yet published" banner and no comments, and it stays off the home page, the feed and the sitemap. Anyone with the link can read it, and the repository is public anyway, so anything nobody should see belongs outside `src/content/posts`. HTML comments in posts are stripped from the built pages.
 
+A link to a post that isn't live yet builds as plain text, and becomes a link on the first build after that post goes live. Where the sentence only makes sense with the link, give the alternative wording:
+
+```md
+I published it <!-- live:some-post -->and [told the story](/some-post/)<!-- else -->in October<!-- end -->.
+```
+
+Put a marker inline mid-paragraph, or on a line of its own with blank lines around it to swap whole paragraphs; never at the start of a paragraph line. Previews show the live wording. An internal link to anything that isn't a post, an archived post, a tag or a page fails the build (archived posts only warn).
+
+Each tag that has a live post gets a page at `/tags/<tag>/`, and the tags on a post link to it.
+
 A post's URL is its file name, so a new post's slug must not reuse an archived one. Adding a file
 to `src/content/archive/` also means adding its path to `src/archived-paths.mjs`, which keeps it out
 of the sitemap.

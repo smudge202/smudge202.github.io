@@ -7,6 +7,7 @@ import rehypeKatex from 'rehype-katex';
 import { archivedPaths } from './src/archived-paths.mjs';
 import { postLastModified, previewPaths } from './src/post-dates.mjs';
 import { remarkStripComments } from './src/remark-strip-comments.mjs';
+import { remarkLiveLinks } from './src/remark-live-links.mjs';
 import { remarkCodeTabs } from './src/remark-code-tabs.mjs';
 import { remarkInPractice } from './src/remark-in-practice.mjs';
 
@@ -32,7 +33,7 @@ export default defineConfig({
 	],
 	markdown: {
 		processor: unified({
-			remarkPlugins: [remarkStripComments, remarkCodeTabs, remarkInPractice, remarkMath],
+			remarkPlugins: [remarkLiveLinks, remarkStripComments, remarkCodeTabs, remarkInPractice, remarkMath],
 			rehypePlugins: [rehypeKatex],
 		}),
 		shikiConfig: {

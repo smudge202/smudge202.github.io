@@ -280,6 +280,15 @@ pre {
 	padding: 1px 9px;
 }
 
+.tags a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.tags a:hover {
+	text-decoration: underline;
+}
+
 .post-list {
 	list-style: none;
 	padding: 0;
