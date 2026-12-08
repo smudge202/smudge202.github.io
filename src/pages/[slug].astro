@@ -7,6 +7,7 @@ import RelatedPosts from '../components/RelatedPosts.astro';
 import { allPosts, isLive, publishedPosts, relatedPosts, seriesParts } from '../lib/posts';
 import { series } from '../series';
 import { formatDate } from '../lib/dates';
+import { cardFor, cardPath } from '../og/card';
 
 export async function getStaticPaths() {
 	const posts = (await allPosts()).map((entry) => ({
@@ -35,6 +36,7 @@ const article = kind === 'post' && !preview ? { published: pubDate, modified: up
 const parts = kind === 'post' ? await seriesParts(entry) : [];
 const partNumber = parts.findIndex((part) => part.id === entry.id) + 1;
 const related = kind === 'post' ? await relatedPosts(entry) : [];
+const card = kind === 'post' ? cardPath(await cardFor(entry)) : undefined;
 ---
 
 <BaseLayout
@@ -45,6 +47,7 @@ const related = kind === 'post' ? await relatedPosts(entry) : [];
 	math={math}
 	type="article"
 	article={article}
+	card={card}
 >
 	<article>
 		<h1>{title}</h1>

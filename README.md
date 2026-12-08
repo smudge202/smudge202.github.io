@@ -44,6 +44,17 @@ A post's URL is its file name, so a new post's slug must not reuse an archived o
 to `src/content/archive/` also means adding its path to `src/archived-paths.mjs`, which keeps it out
 of the sitemap.
 
+## Link cards
+
+Every post, previews included, gets a 1200×630 JPEG link card at `/og/<slug>.jpg`, rendered at
+build time from its title, series part and tags by `src/og/card.ts` (satori, resvg, sharp). Posts
+use it for `og:image`, the `summary_large_image` Twitter card and the JSON-LD image; archived posts
+and the other pages keep `gremlin-512.jpg` as a `summary` card. The fonts are committed under
+`src/og/fonts/` because satori can't read system fonts or woff2. The card URL carries a hash of its
+content (`?v=…`), so a changed title or series count gets a new URL that social sites re-fetch. Bump
+`design` in `card.ts` after changing the layout so every URL changes with it. The gremlin comes from
+`public/gremlin-512.jpg`; a larger source image renders sharper.
+
 ## Configuration
 
 `src/site.config.ts` holds the site name, links, the giscus IDs and the Cloudflare Web Analytics
