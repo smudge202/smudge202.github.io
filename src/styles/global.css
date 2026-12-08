@@ -341,6 +341,86 @@ pre {
 	margin: 0;
 }
 
+.series-line {
+	flex-basis: 100%;
+	color: var(--accent);
+	text-decoration: none;
+}
+
+.series-line:hover {
+	text-decoration: underline;
+}
+
+.series-box {
+	margin-top: 56px;
+	padding: 18px 22px;
+	background: var(--surface);
+	border: 1px solid var(--line);
+	border-left: 3px solid var(--accent);
+	border-radius: 0 8px 8px 0;
+	font-size: 0.95rem;
+}
+
+.series-label {
+	margin: 0;
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--muted);
+}
+
+.series-box h2 {
+	font-size: 1.15rem;
+	margin: 2px 0 10px;
+}
+
+.series-box ol {
+	margin: 0;
+	padding-left: 1.4em;
+}
+
+.series-box li + li {
+	margin-top: 0.25em;
+}
+
+.series-pending {
+	color: var(--muted);
+}
+
+.related {
+	margin-top: 48px;
+}
+
+.related h2 {
+	font-size: 1.15rem;
+	margin: 0 0 14px;
+}
+
+.related ul {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+.related a {
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.related a:hover {
+	text-decoration: underline;
+}
+
+.related p {
+	margin: 2px 0 0;
+	color: var(--muted);
+	font-size: 0.95rem;
+}
+
 .comments {
 	margin-top: 64px;
 	padding-top: 32px;

@@ -4,6 +4,7 @@ searchTitle: "Coordinating a team of AI coding agents: board and handover"
 description: A floor full of AI new starters needs what any team needs. A board that shows who's doing what, notes that outlive whoever wrote them, and somewhere to ask questions without everything grinding to a halt.
 pubDate: 2026-12-20
 tags: [ai, claude, workflow]
+series: ai-new-starter
 ---
 
 By [the last post](/filing-clerk/), my floor of AI new starters had a clerk at the filing cupboard: one door for every change, checked on the way in, so nobody's work gets filed over. That solves the safety half of running a team of agents.

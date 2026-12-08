@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { seriesIds } from './series';
 
 const posts = defineCollection({
 	loader: glob({ base: './src/content/posts', pattern: '**/*.{md,mdx}' }),
@@ -12,6 +13,7 @@ const posts = defineCollection({
 		updatedDate: z.coerce.date().optional(),
 		tags: z.array(z.string()).default([]),
 		section: z.enum(['dev', 'personal', 'clean-space']).default('dev'),
+		series: z.enum(seriesIds).optional(),
 		draft: z.boolean().default(false),
 	}),
 });

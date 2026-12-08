@@ -4,6 +4,7 @@ searchTitle: "Stopping parallel AI agents overwriting each other's work"
 description: Run more than one AI agent on a project and they'll quietly overwrite each other. The fix I built routes every write through one door, and it turns out a door is the perfect place to check a lot more than that.
 pubDate: 2026-12-16
 tags: [ai, claude, workflow]
+series: ai-new-starter
 ---
 
 At the end of [the last post](/many-desks/) I'd hired a whole floor of AI new starters, one per desk, each with their own notebook pages and their own keys. Which left one obvious question hanging: what happens when two of them reach for the same file at the same time?

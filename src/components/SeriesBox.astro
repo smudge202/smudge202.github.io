@@ -1,0 +1,42 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { isLive } from '../lib/posts';
+import { formatDayMonth } from '../lib/dates';
+import { series } from '../series';
+
+type Post = CollectionEntry<'posts'>;
+
+interface Props {
+	current: Post;
+	parts: Post[];
+	linkAll: boolean;
+}
+
+const { current, parts, linkAll } = Astro.props;
+const { title } = series[current.data.series!];
+---
+
+<nav class="series-box" id="series" aria-labelledby="series-title">
+	<p class="series-label">Series</p>
+	<h2 id="series-title">{title}</h2>
+	<ol>
+		{
+			parts.map((part) => (
+				<li aria-current={part.id === current.id ? 'page' : undefined}>
+					{part.id === current.id ? (
+						<strong>{part.data.title}</strong>
+					) : linkAll || isLive(part) ? (
+						<a href={`/${part.id}/`}>{part.data.title}</a>
+					) : (
+						<span class="series-pending">
+							{part.data.title}{' '}
+							<em>
+								(out <time datetime={part.data.pubDate.toISOString()}>{formatDayMonth(part.data.pubDate)}</time>)
+							</em>
+						</span>
+					)}
+				</li>
+			))
+		}
+	</ol>
+</nav>

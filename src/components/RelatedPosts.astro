@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+	posts: CollectionEntry<'posts'>[];
+}
+
+const { posts } = Astro.props;
+---
+
+{
+	posts.length > 0 && (
+		<section class="related" aria-labelledby="related-title">
+			<h2 id="related-title">You might also like</h2>
+			<ul>
+				{posts.map((post) => (
+					<li>
+						<a href={`/${post.id}/`}>{post.data.title}</a>
+						<p>{post.data.description}</p>
+					</li>
+				))}
+			</ul>
+		</section>
+	)
+}

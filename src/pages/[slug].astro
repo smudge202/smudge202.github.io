@@ -2,7 +2,10 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Giscus from '../components/Giscus.astro';
-import { allPosts, isLive, publishedPosts } from '../lib/posts';
+import SeriesBox from '../components/SeriesBox.astro';
+import RelatedPosts from '../components/RelatedPosts.astro';
+import { allPosts, isLive, publishedPosts, relatedPosts, seriesParts } from '../lib/posts';
+import { series } from '../series';
 import { formatDate } from '../lib/dates';
 
 export async function getStaticPaths() {
@@ -29,6 +32,9 @@ const draft = kind === 'post' && entry.data.draft;
 const tagsWithPages = new Set((await publishedPosts()).flatMap((post) => post.data.tags));
 const searchTitle = kind === 'post' ? entry.data.searchTitle : undefined;
 const article = kind === 'post' && !preview ? { published: pubDate, modified: updated ?? pubDate, tags } : undefined;
+const parts = kind === 'post' ? await seriesParts(entry) : [];
+const partNumber = parts.findIndex((part) => part.id === entry.id) + 1;
+const related = kind === 'post' ? await relatedPosts(entry) : [];
 ---
 
 <BaseLayout
@@ -52,6 +58,13 @@ const article = kind === 'post' && !preview ? { published: pubDate, modified: up
 							<li>{tagsWithPages.has(tag) ? <a href={`/tags/${tag}/`}>{tag}</a> : tag}</li>
 						))}
 					</ul>
+				)
+			}
+			{
+				kind === 'post' && entry.data.series && (
+					<a class="series-line" href="#series">
+						Part {partNumber} of {parts.length}: {series[entry.data.series].title}
+					</a>
 				)
 			}
 		</div>
@@ -87,5 +100,7 @@ const article = kind === 'post' && !preview ? { published: pubDate, modified: up
 			<Content />
 		</div>
 	</article>
+	{kind === 'post' && parts.length > 0 && <SeriesBox current={entry} parts={parts} linkAll={preview} />}
+	{kind === 'post' && <RelatedPosts posts={related} />}
 	{!isArchived && !preview && <Giscus />}
 </BaseLayout>

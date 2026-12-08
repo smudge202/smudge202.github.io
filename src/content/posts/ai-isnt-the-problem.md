@@ -5,6 +5,7 @@ description: The fair objections to AI coding agents all point the same way. Not
 pubDate: 2026-11-29
 updatedDate: 2026-12-03
 tags: [ai, claude, workflow]
+series: ai-new-starter
 ---
 
 I've spent thousands of hours working alongside AI coding agents, across personal and work accounts. I have the top-tier plan (whatever naming they're using for said plan today) so yes, I cough up £200 of my own ~~hard-earned~~ AI-assisted bucks for the privilege each month. And yet, I do not consider myself a *vibe coder* (say whaaaa).

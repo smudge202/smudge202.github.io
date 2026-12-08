@@ -4,6 +4,7 @@ searchTitle: "Running AI coding agents across many projects safely"
 description: "Every AI session is a new starter, and every folder is a desk. How to give each piece of work its own notes and its own keys, share only what you mean to, and what happens when a desk needs a different employer entirely."
 pubDate: 2026-12-09
 tags: [ai, claude, workflow, security]
+series: ai-new-starter
 ---
 
 In [the first post](/ai-isnt-the-problem/) of this series I handed our AI new starter a notebook. In [the last one](/three-guards/) they got a receptionist, badge readers and a few bricked-up doors.
