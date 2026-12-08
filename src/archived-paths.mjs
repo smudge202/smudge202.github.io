@@ -22,7 +22,7 @@ export const archivedPaths = [
 	'/industry/',
 	'/keeping-up/',
 	'/logging-practices/',
-	'/monogame-di/',
+	'/monogame-di-2019/',
 	'/mytested-aspnetcore-mvc/',
 	'/passion/',
 	'/recruitment/',

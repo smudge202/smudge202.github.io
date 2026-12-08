@@ -1,6 +1,7 @@
 ---
 title: "Dependency Injection in MonoGame"
 pubDate: 2019-01-06
+update: /monogame-di/
 tags: [game-development, game-loop]
 ---
 In the [previous article](/game-loop/) of this [mini-series](/) I talked about the [problems](/game-loop/#dependency-injection) inherent in [MonoGame](http://www.monogame.net/) (and other Game Engines) that effectively prevent Dependency Injection (DI). During the development of [Clean Space](/clean-space-introduction/) I made several attempts to resolve this particular issue, and in this article I want to describe the first (pretty crude) mechanism I put together.

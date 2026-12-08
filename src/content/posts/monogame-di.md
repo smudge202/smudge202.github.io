@@ -5,7 +5,6 @@ description: MonoGame's GraphicsDeviceManager needs the Game before the Game can
 pubDate: 2026-12-11
 tags: [monogame, dotnet, csharp, testing]
 series: monogame-di
-draft: true
 ---
 
 If you write .NET for a living, you probably haven't constructed a service by hand in years. You register things, the container builds them, and the only `new` left in `Program.cs` is the `ServiceCollection` itself. Then you create a MonoGame project and the template hands you this:
@@ -23,7 +22,7 @@ None of that makes engine code badly written. It's written for different priorit
 
 So it's a balancing act. Pull as much of *my game* out of the engine's grip as I can, into plain classes I can construct, inject and test, and make the engine's side of the line a little less grimy where I can't. MonoGame makes the first half easier than most, because strictly speaking it's a framework rather than an engine: it hands you `Program.cs` and lets you decide what happens in it. And that half is free at runtime. The container is only involved while the game is being built: the game is handed its dependencies once, at startup, and keeps them in fields of its own. Sixty frames a second later, using one is a field read like any other, and the container is never asked again. The costs that do matter inside a game loop, like allocation and memory layout, are a different conversation.
 
-For MonoGame there's one knot to untie, and once you know where it is, it takes a handful of lines. Everything below runs on MonoGame 3.8.6.1 (DesktopGL) and .NET 11, and the full sample, tests included, is in [a companion repository](https://github.com/smudge202/monogame-dependency-injection/tree/part-1).
+For MonoGame there's one knot to untie, and once you know where it is, it takes a handful of lines. Everything below runs on MonoGame 3.8.6.1 (DesktopGL) and .NET 11, and the full sample, tests included, is in [a companion repository](https://github.com/smudge202/monogame-dependency-injection/tree/part-1). (If you were after the UWP-era version of this post, it's [archived here](/monogame-di-2019/).)
 
 ## Chicken, meet egg
 
