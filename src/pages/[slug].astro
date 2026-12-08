@@ -27,9 +27,19 @@ const math = kind === 'archive' && entry.data.math;
 const updated = kind === 'post' ? entry.data.updatedDate : undefined;
 const draft = kind === 'post' && entry.data.draft;
 const tagsWithPages = new Set((await publishedPosts()).flatMap((post) => post.data.tags));
+const searchTitle = kind === 'post' ? entry.data.searchTitle : undefined;
+const article = kind === 'post' && !preview ? { published: pubDate, modified: updated ?? pubDate, tags } : undefined;
 ---
 
-<BaseLayout title={title} description={description} noindex={isArchived || preview} math={math} type="article">
+<BaseLayout
+	title={title}
+	searchTitle={searchTitle}
+	description={description}
+	noindex={isArchived || preview}
+	math={math}
+	type="article"
+	article={article}
+>
 	<article>
 		<h1>{title}</h1>
 		<div class="post-meta">

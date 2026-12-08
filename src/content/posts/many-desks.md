@@ -1,5 +1,6 @@
 ---
 title: One manager, many desks
+searchTitle: "Running AI coding agents across many projects safely"
 description: "Every AI session is a new starter, and every folder is a desk. How to give each piece of work its own notes and its own keys, share only what you mean to, and what happens when a desk needs a different employer entirely."
 pubDate: 2026-12-09
 tags: [ai, claude, workflow, security]
