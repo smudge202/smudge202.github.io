@@ -1,5 +1,6 @@
 ---
 title: Don't ask the AI to behave. Stop it misbehaving.
+searchTitle: "Guardrails for AI coding agents with hooks and deny rules"
 description: An instruction file is a polite note on the fridge. Hooks and deny rules turn it into a lock. Three layers of control, why no single one is enough, and why every one of them should break safe.
 pubDate: 2026-12-02
 updatedDate: 2026-12-03

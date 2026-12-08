@@ -1,5 +1,6 @@
 ---
 title: Teaching an agent how I write code
+searchTitle: "Teaching an AI coding agent your coding conventions"
 description: A pasted style guide goes stale and an agent left to guess copies whatever it read last. How I built a conventions skill from a decade of my own code, and the habit it taught me for keeping any agent's knowledge honest.
 pubDate: 2026-12-23
 tags: [ai, claude, csharp, workflow]

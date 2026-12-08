@@ -1,5 +1,6 @@
 ---
 title: The part you can't install
+searchTitle: "Why copying someone's AI agent setup won't fix yours"
 description: People keep asking me to share my AI setup so theirs stops making the mistakes mine avoids. I already have. What's left over isn't a file you can copy; it's how you manage the new starter.
 pubDate: 2026-12-27
 tags: [ai, claude, workflow]

@@ -1,5 +1,6 @@
 ---
 title: Abstraction without the I
+searchTitle: "C# abstraction and interfaces without the I prefix"
 description: What "abstraction" actually means, why constructor injection is the means rather than the end, and why my interfaces don't start with an I.
 pubDate: 2026-12-13
 tags: [csharp, dotnet, architecture]

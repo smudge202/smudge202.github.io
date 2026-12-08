@@ -1,5 +1,6 @@
 ---
 title: AI isn't the problem; running it with the defaults is
+searchTitle: "Setting up AI coding agents properly: CLAUDE.md and skills"
 description: The fair objections to AI coding agents all point the same way. Not at abstaining, but at setting the thing up properly, starting with what it knows and when.
 pubDate: 2026-11-29
 updatedDate: 2026-12-03
