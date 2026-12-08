@@ -17,7 +17,7 @@ export const postsIn = async (section: Section) =>
 
 export const seriesParts = async (post: Post) =>
 	post.data.series
-		? (await getCollection('posts', (other) => other.data.series === post.data.series && (import.meta.env.DEV || !other.data.draft))).sort(
+		? (await getCollection('posts', (other) => other.data.series === post.data.series && (import.meta.env.DEV || !other.data.draft || other.id === post.id))).sort(
 				(a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf(),
 			)
 		: [];
