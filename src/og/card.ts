@@ -10,7 +10,7 @@ import { series } from '../series';
 import { site } from '../site.config';
 import { cardSize } from './size';
 
-const design = 1;
+const design = 2;
 const tagBudget = 46;
 
 const colours = { bg: '#15171c', ink: '#e6e4df', muted: '#a0a4ae', accent: '#f59a5b' } as const;
@@ -111,5 +111,5 @@ export const renderCard = async (card: Card) => {
 	const { fonts, gremlin } = await loadAssets();
 	const svg = await satori(layout(card, gremlin) as Parameters<typeof satori>[0], { ...cardSize, fonts });
 	const png = new Resvg(svg, { fitTo: { mode: 'width', value: cardSize.width } }).render().asPng();
-	return sharp(png).jpeg({ quality: 85, mozjpeg: true }).toBuffer();
+	return sharp(png).jpeg({ quality: 88, progressive: false, chromaSubsampling: '4:4:4' }).toBuffer();
 };
