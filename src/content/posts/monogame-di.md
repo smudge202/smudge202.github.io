@@ -1,7 +1,7 @@
 ---
 title: Who builds the Game?
 searchTitle: Dependency injection in MonoGame
-description: MonoGame's GraphicsDeviceManager needs the Game before the Game can run, which is exactly the kind of knot a DI container refuses to tie. How to let the container build both, in the right order, and test the result without opening a window.
+description: MonoGame's Chicken vs Egg; GraphicsDeviceManager needs Game which needs the GraphicsDeviceManager - the loving stackoverflow of your average DI container. However, this is how to make DI work in MonoGame, and why.
 pubDate: 2026-12-11
 tags: [monogame, dotnet, csharp, testing]
 series: monogame-di
