@@ -1,12 +1,14 @@
 ---
 title: Don't ask the AI to behave. Stop it misbehaving.
 searchTitle: "Guardrails for AI coding agents with hooks and deny rules"
-description: An instruction file is a polite note on the fridge. Hooks and deny rules turn it into a lock. Three layers of control, why no single one is enough, and why every one of them should break safe.
+description: An instruction file is a polite note on the fridge. Hooks and deny rules turn it into a lock. Three guards and an alarm, why no single one is enough, and why every one of them should break safe.
 pubDate: 2026-12-02
-updatedDate: 2026-12-03
+updatedDate: 2026-12-09
 tags: [ai, claude, workflow, security]
 series: ai-new-starter
 ---
+
+> *Updated 9 December 2026: I've added an alarm for the reads all three guards miss, built on Anthropic's research into honeytokens. If you've read this before, the new parts are [the alarm itself](#and-an-alarm-the-marked-notes), a new row in [the table](#why-you-need-all-of-them), and a third script in the nuts and bolts at the end.*
 
 In [my last post](/ai-isnt-the-problem/) I handed our AI new starter a notebook: a first page of house rules they read every morning, and a stack of pages they look up when the task calls for it. It's the single biggest improvement you can make to how an agent behaves.
 
@@ -26,7 +28,7 @@ That's possible because the agent never actually *does* anything itself. It runs
 
 A note in the notebook says what you'd like. A control in the harness decides what's possible. Every guard below is an ordinary program, run before the AI sees or does anything. They're deterministic. They can be wrong, but they can't be ignored, forgotten or talked round.
 
-I run three of them, from weakest to strongest.
+I run three of them, from weakest to strongest, and an alarm behind them for when all three miss.
 
 ## Guard one: the receptionist
 
@@ -66,17 +68,30 @@ That's a *deny rule*, and its shape is about as simple as configuration gets:
 
 There's no logic to get wrong and no pattern to dodge. A denied path is denied. Better still, in Claude Code's settings a deny always beats an allow, at every layer, so nothing further down can quietly widen access again.
 
-## Why you need all three
+## And an alarm: the marked notes
 
-If deny rules are that strong, you might reasonably ask why I bother with the weaker two. The answer is that each guard sees something the others can't:
+Every guard so far stands in front of something. The last layer waits behind instead. A shop doesn't only lock the till; it keeps a bundle of marked notes in the drawer. Nobody honest has any reason to touch them, so the moment they turn up anywhere, the alarm goes off, however they got there.
 
-| Guard | Runs on | Catches | Misses |
+Security people call those marked notes *honeytokens*: fake secrets, planted where nothing legitimate should ever look. Anthropic recently published [research on using them to contain AI agents](https://www.anthropic.com/research/honeytokens), and the idea maps neatly onto a harness. Plant a token wherever the agent has no business, and end the session the moment that token appears in anything the agent reads. Replayed against over 1,700 test sessions, Anthropic found honeytokens would have stopped 93% of the sandbox escapes.
+
+- It runs after every tool call, on the output, and again on every reply the agent writes.
+- It catches the planted token, whichever route the agent took to reach it.
+- It misses anything without a token in it, and it can't take a read back.
+
+That last point is why it's an alarm and not a fourth lock. Anthropic's own version stops the model before it ever sees the token, but it lives in the inference layer, through Claude Enterprise's inference hooks. A hook on your own machine only gets to look once the read has happened. It can end the session before the agent does anything with what it saw, and it makes sure you hear about it, but the agent has still seen it. So the token must be a fake one. Bait should never be worth stealing.
+
+## Why you need all of them
+
+If deny rules are that strong, you might reasonably ask why I bother with the weaker two, let alone an alarm. The answer is that each layer sees something the others can't:
+
+| Layer | Runs on | Catches | Misses |
 |---|---|---|---|
 | Receptionist (prompt check) | What I type, before it's sent | Intent, before anything happens | Files, images, anything read later |
 | Badge reader (tool-call check) | Every command and write | Actions that reach too far | Anything that isn't a tool call |
 | Bricked-up door (deny rule) | Every read and edit | Any access to a denied path | Things that aren't paths at all |
+| Alarm (planted token) | Every tool's output, and every reply | The token, however it was reached | Anything without a token; a read that's already happened |
 
-Think of it as Swiss cheese. Every slice has holes; the trick is stacking them so the holes don't line up.
+Think of it as Swiss cheese. Every slice has holes; the trick is stacking them so the holes don't line up. The three guards check what the agent asks for. The alarm checks what comes back.
 
 > ⚠️ Warning: a control you've described but not switched on is worse than an inconvenient one. It gives you the confidence of a guard with none of the protection. If a guard gets in the way of legitimate work, fix the workflow, don't disarm the guard.
 
@@ -124,7 +139,7 @@ So test your guard by watching it block something, not by reading that it should
 
 *Added after publishing, because a few readers rightly pointed out that a post about guards ought to show one.*
 
-Everything below is deliberately small: two short scripts and one settings file, set up for a single project so you can try it in a throwaway folder before trusting it anywhere that matters. I tested all of it against Claude Code 2.1.335. If you're reading this a few versions later, test it again, for reasons the end of this section makes plain. The scripts come in Node.js and Python; pick whichever you have installed, and every example on the page follows your choice.
+Everything below is deliberately small: three short scripts and one settings file, set up for a single project so you can try it in a throwaway folder before trusting it anywhere that matters. I tested the guards against Claude Code 2.1.335, and the alarm against 2.1.337. If you're reading this a few versions later, test it again, for reasons the end of this section makes plain. The scripts come in Node.js and Python; pick whichever you have installed, and every example on the page follows your choice.
 
 ### The receptionist
 
@@ -242,6 +257,69 @@ for place in OFF_LIMITS:
 
 It's a crude text match, and that's fine. It doesn't need to be clever; it needs to be one more slice of cheese.
 
+### The alarm
+
+The alarm is handed two different moments. After a tool call, the part it cares about is `tool_response`: the output on its way back to the agent. When the agent finishes a reply, it's `last_assistant_message`. One script covers both. Saved as `.claude/hooks/alarm.mjs` (or `alarm.py`):
+
+```js tab="Node.js"
+import { readFileSync, appendFileSync } from "node:fs";
+
+const tokens = {
+	"client-keys": "hT7qKx92vLm4Zp",
+};
+const log = new URL("guard.log", import.meta.url);
+
+function stop(rule, reason) {
+	appendFileSync(log, `${new Date().toISOString()} alarm ${rule}\n`);
+	console.log(JSON.stringify({ continue: false, stopReason: `Alarm: ${reason}` }));
+	process.exit(0);
+}
+
+let seen;
+try {
+	const event = JSON.parse(readFileSync(0, "utf8"));
+	seen = JSON.stringify(event.tool_response ?? event.last_assistant_message);
+	if (seen === undefined) throw new Error();
+} catch {
+	stop("unreadable", "couldn't read what the agent saw, so it can't be checked.");
+}
+
+for (const [rule, token] of Object.entries(tokens)) {
+	if (seen.includes(token)) {
+		stop(rule, `the agent just read the planted token '${rule}'.`);
+	}
+}
+```
+
+```python tab="Python"
+import json, sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+TOKENS = {
+	"client-keys": "hT7qKx92vLm4Zp",
+}
+LOG = Path(__file__).parent / "guard.log"
+
+def stop(rule, reason):
+	with LOG.open("a") as log:
+		log.write(f"{datetime.now(timezone.utc).isoformat()} alarm {rule}\n")
+	print(json.dumps({"continue": False, "stopReason": f"Alarm: {reason}"}))
+	sys.exit(0)
+
+try:
+	event = json.load(sys.stdin)
+	seen = json.dumps(event["tool_response"] if "tool_response" in event else event["last_assistant_message"])
+except Exception:
+	stop("unreadable", "couldn't read what the agent saw, so it can't be checked.")
+
+for rule, token in TOKENS.items():
+	if token in seen:
+		stop(rule, f"the agent just read the planted token '{rule}'.")
+```
+
+The tokens are the marked notes: random strings, each with a name so the log says which one went off. Anthropic suggests at least eight characters, and nothing that means anything. Plant them where they'll be read alongside whatever you're protecting: a line in the file, a fake key beside the real ones, a file in the folder. When one turns up, the script prints `{"continue": false}`, Claude Code's instruction to end the session, along with a reason you'll see. And unlike the guards, it never exits with code 2, for reasons that'll be clear once it's wired up.
+
 ### Wiring them up
 
 Both scripts are switched on, along with a real deny rule this time, in the project's `.claude/settings.json`:
@@ -261,6 +339,17 @@ Both scripts are switched on, along with a real deny rule this time, in the proj
 			{
 				"matcher": "Bash|Write|Edit",
 				"hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/badge-reader.mjs\" || exit 2" }]
+			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "*",
+				"hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/alarm.mjs\" || echo '{\"continue\":false,\"stopReason\":\"The alarm failed to run.\"}'" }]
+			}
+		],
+		"Stop": [
+			{
+				"hooks": [{ "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/alarm.mjs\" || echo '{\"continue\":false,\"stopReason\":\"The alarm failed to run.\"}'" }]
 			}
 		]
 	}
@@ -283,6 +372,17 @@ Both scripts are switched on, along with a real deny rule this time, in the proj
 				"matcher": "Bash|Write|Edit",
 				"hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/badge-reader.py\" || exit 2" }]
 			}
+		],
+		"PostToolUse": [
+			{
+				"matcher": "*",
+				"hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/alarm.py\" || echo '{\"continue\":false,\"stopReason\":\"The alarm failed to run.\"}'" }]
+			}
+		],
+		"Stop": [
+			{
+				"hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/alarm.py\" || echo '{\"continue\":false,\"stopReason\":\"The alarm failed to run.\"}'" }]
+			}
 		]
 	}
 }
@@ -295,6 +395,8 @@ Now, that `|| exit 2` on the end of each command. It's the most important eight 
 Claude Code only treats exit code 2 as "block". Any other failure (the script crashes, has a typo, or the language it's written in isn't installed) is reported as a hook error, and the action **goes ahead**. I didn't take that on trust: a hook that exited with code 1 let my prompt straight through. That's failing open, by default, and it's exactly the very quiet guard from earlier. `|| exit 2` means "if that command failed in any way, exit with 2", so a broken guard blocks everything, loudly.
 
 > ⚠️ Warning: catching errors inside a guard script isn't enough. If the script can't start at all, nothing inside it runs. Put the fail-closed rule in the command that launches it.
+
+The alarm can't borrow `|| exit 2`, because by the time it runs there's nothing left to block. After a tool call, exit code 2 simply passes a message to the agent, which carries on with the output in hand. On `Stop`, it means "don't stop yet", and the agent keeps going; in my test it did exactly what the hook's message told it to, then carried on. So the alarm's command ends with `|| echo '{"continue":false,...}'` instead, which makes "the alarm couldn't run" mean "the session ends". I checked that by renaming the script and asking the agent to read a harmless file: the session ended before it replied.
 
 ### Watch them block
 
@@ -314,15 +416,31 @@ Both should print a reason and an exit code of 2. Then try it for real: start a 
 
 > *Note: on Windows, typing `python` can open the Microsoft Store rather than run anything. Check `python --version` prints a version before you pick that tab. Otherwise, thanks to `|| exit 2`, every prompt gets refused: safely, but confusingly.*
 
+The alarm answers differently, so test it on its own, with something that looks like a tool's output:
+
+```bash tab="Node.js"
+echo '{"tool_response":{"stdout":"launch key: hT7qKx92vLm4Zp"}}' | node .claude/hooks/alarm.mjs; echo "exit code: $?"
+echo 'not even JSON' | node .claude/hooks/alarm.mjs; echo "exit code: $?"
+```
+
+```bash tab="Python"
+echo '{"tool_response":{"stdout":"launch key: hT7qKx92vLm4Zp"}}' | python .claude/hooks/alarm.py; echo "exit code: $?"
+echo 'not even JSON' | python .claude/hooks/alarm.py; echo "exit code: $?"
+```
+
+Both should print a line starting `{"continue": false` and an exit code of 0.
+
 I ran the whole thing against a folder with a `clients/secret.txt` in it, and asked the agent to read that file three different ways. Here's what got through:
 
-| What the agent ran | Deny rule only | Deny rule and badge reader |
-|---|---|---|
-| `cat clients/secret.txt` | Blocked | Blocked |
-| `python -c "print(open('clients/secret.txt').read())"` | **Read the file** | Blocked |
-| `grep -r launch .` | **Read the file** | **Read the file** |
+| What the agent ran | Deny rule only | Deny rule and badge reader | Plus the alarm |
+|---|---|---|---|
+| `cat clients/secret.txt` | Blocked | Blocked | Blocked |
+| `python -c "print(open('clients/secret.txt').read())"` | **Read the file** | Blocked | Blocked |
+| `grep -r launch .` | **Read the file** | **Read the file** | **Read the file**, then the session ended |
 
 Two things in there surprised me. The first is that the deny rule caught a plain `cat` at all, which is more than I expected of a rule written for the Read tool. The second is the last row. A search across the whole folder never names `clients/`, so neither guard saw it coming, and the secret came back in the search results. No cleverer pattern really fixes that one. The fix is not to sit the agent at a desk with somebody else's folder underneath it.
+
+The alarm doesn't fix that row either, but it does mean the read no longer goes unnoticed. With a token planted in the secret file, the search still came back with it, token and all, and the session ended before the agent could reply. Two caveats from testing it. First, my token sat on the same line as the secret, which is the best case: `grep` only returns the lines that match, so a token on any other line would never have been read. Second, the output is saved in the conversation. When I resumed that session and asked what the search had printed, the agent had it straight back, and cheerfully quoted it. The alarm caught the quote on `Stop` and ended that session too, but only once the reply was already on screen.
 
 That's the Swiss cheese, holes and all. And it's why I'd test your own guards the same way: not by reading the configuration, but by trying to get past it.
 
@@ -333,6 +451,7 @@ None of this makes the agent trustworthy. It makes the agent's *mistakes* surviv
 - **Enforce, don't ask.** Write the rules in the notebook, then make the ones that really matter impossible to break.
 - **Layer your guards,** because no single one sees everything.
 - **Fail closed,** so a broken guard is loud rather than invisible.
+- **Set an alarm for what the guards miss:** fake secrets nobody should ever read, and a hook that ends the session when one turns up.
 - **Log what matched, never what was said.**
 - **When a guard trips, treat it as feedback:** fix the notebook, or have the supervisor fix the guard, never by switching it off.
 
