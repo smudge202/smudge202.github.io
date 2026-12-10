@@ -48,6 +48,8 @@ The abstraction is small:
 ```csharp
 public interface FrameScope
 {
+	const int UpdateOrder = int.MinValue;
+
 	IServiceProvider Services { get; }
 
 	void NextFrame();
@@ -57,7 +59,8 @@ public interface FrameScope
 The implementation disposes of the old scope and creates a new one, every frame:
 
 ```csharp
-internal sealed class RecreatingFrameScope(IServiceScopeFactory scopes) : FrameScope, IDisposable
+internal sealed class RecreatingFrameScope(IServiceScopeFactory scopes)
+	: FrameScope, IDisposable
 {
 	private readonly IServiceScopeFactory _scopes = scopes;
 	private IServiceScope _scope = scopes.CreateScope();
@@ -81,7 +84,7 @@ internal sealed class FrameScopeComponent(FrameScope frame) : IGameComponent, IU
 {
 	public bool Enabled => true;
 
-	public int UpdateOrder => int.MinValue;
+	public int UpdateOrder => FrameScope.UpdateOrder;
 
 	public event EventHandler<EventArgs>? EnabledChanged { add { } remove { } }
 
@@ -142,18 +145,32 @@ internal sealed class Bouncer(PlayfieldOptions playfield)
 	private Vector2 _position;
 	private Vector2 _velocity = new(playfield.Speed, playfield.Speed);
 
-	public Rectangle Square => new((int)MathF.Round(_position.X), (int)MathF.Round(_position.Y), playfield.SquareSize, playfield.SquareSize);
+	public Rectangle Square => new(
+		(int)MathF.Round(_position.X),
+		(int)MathF.Round(_position.Y),
+		playfield.SquareSize,
+		playfield.SquareSize);
 
-	[EachFrame]
+	[EachFrame(Order = UpdateStages.Simulation)]
 	public void Update(GameTime gameTime, WallHits hits)
 	{
-		var limit = new Vector2(playfield.Width - playfield.SquareSize, playfield.Height - playfield.SquareSize);
+		var limit = new Vector2(
+			playfield.Width - playfield.SquareSize,
+			playfield.Height - playfield.SquareSize);
 		var next = _position + (_velocity * (float)gameTime.ElapsedGameTime.TotalSeconds);
-		(_position.X, _velocity.X) = Reflect(next.X, _velocity.X, limit.X, Wall.Left, Wall.Right, hits);
-		(_position.Y, _velocity.Y) = Reflect(next.Y, _velocity.Y, limit.Y, Wall.Top, Wall.Bottom, hits);
+		(_position.X, _velocity.X) =
+			Reflect(next.X, _velocity.X, limit.X, Wall.Left, Wall.Right, hits);
+		(_position.Y, _velocity.Y) =
+			Reflect(next.Y, _velocity.Y, limit.Y, Wall.Top, Wall.Bottom, hits);
 	}
 
-	private static (float Position, float Velocity) Reflect(float position, float velocity, float limit, Wall low, Wall high, WallHits hits)
+	private static (float Position, float Velocity) Reflect(
+		float position,
+		float velocity,
+		float limit,
+		Wall low,
+		Wall high,
+		WallHits hits)
 	{
 		if (position < 0)
 		{
@@ -178,7 +195,7 @@ internal sealed class SoundBoard(Speaker speaker)
 	private static readonly TimeSpan _Cooldown = TimeSpan.FromMilliseconds(100);
 	private TimeSpan? _lastPlayed;
 
-	[EachFrame(Order = 100)]
+	[EachFrame(Order = UpdateStages.Audio)]
 	public void Update(GameTime gameTime, WallHits hits)
 	{
 		if (hits.Count == 0)
@@ -196,7 +213,7 @@ You could argue `Bouncer` already knows when it's hit two walls, so it could pic
 
 Two things in `SoundBoard` are easy to miss:
 
-- **`Order = 100` makes it run after `Bouncer`** within the same update, or it would read the hits before anyone had recorded them. `Order` becomes the generated component's `UpdateOrder`, which is how MonoGame decides who goes first.
+- **`Order = UpdateStages.Audio` makes it run after `Bouncer`** within the same update, or it would read the hits before anyone had recorded them. `Order` becomes the generated component's `UpdateOrder`, which is how MonoGame decides who goes first. The numbers themselves live in one small class of the sample's own, named for the stages of an update, so the order reads as "simulation, then audio" rather than "0, then 100". The obvious next step would be to declare the dependency itself, something like `[EachFrame(After = typeof(Bouncer))]`, and have the generator work out the order, but that's more machinery than a sample this size needs.
 - **The cooldown lives in `SoundBoard`, not in the scope.** A sound lasts far longer than an update (the bounce is 90 ms, about five updates), so if the square clips one wall in one update and the next wall in the update after, two bounces would start 16 ms apart, which sounds worse than either. *Is something already playing?* is a question that spans updates, so it belongs to something that lives across them. Each piece of state gets the lifetime of the question it answers.
 
 For `Bouncer`, the generator writes the following, tidied here for reading:
@@ -207,10 +224,16 @@ internal sealed class BouncerUpdateEachFrame : IGameComponent, IUpdateable
 	private readonly Bouncer _target;
 	private readonly FrameScope _frame;
 
-	public BouncerUpdateEachFrame(Bouncer target, FrameScope frame, IServiceProviderIsService registrations)
+	public BouncerUpdateEachFrame(
+		Bouncer target,
+		FrameScope frame,
+		IServiceProviderIsService registrations)
 	{
 		if (!registrations.IsService(typeof(WallHits)))
-			throw new InvalidOperationException("Bouncer.Update is given a ScopePerFrame.Sample.WallHits each frame, but none is registered. Register it as scoped, so each frame gets its own.");
+			throw new InvalidOperationException(
+				"Bouncer.Update is given a ScopePerFrame.Sample.WallHits each frame, " +
+				"but none is registered. " +
+				"Register it as scoped, so each frame gets its own.");
 		_target = target;
 		_frame = frame;
 	}
@@ -236,7 +259,9 @@ Let's break down what's happening here:
 The generator also writes an `AddEachFrameUpdates` extension method that registers every adapter as a game component, so the sample's registrations read like any other feature's:
 
 ```csharp
-public static IServiceCollection AddBouncingSquare(this IServiceCollection services, PlayfieldOptions playfield)
+public static IServiceCollection AddBouncingSquare(
+	this IServiceCollection services,
+	PlayfieldOptions playfield)
 	=> services
 		.AddSingleton(playfield)
 		.AddSingleton<Bouncer>()
@@ -321,7 +346,10 @@ The square starts in the top-left corner heading diagonally, so in a square play
 public Task WhenTheSquareHitsAWallThenTheUpdatesAfterItAreQuiet()
 	=> Context
 		.GivenPlayfield(width: 200, height: 400)
-		.WhenUpdating(TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(0.2), TimeSpan.FromSeconds(0.2))
+		.WhenUpdating(
+			TimeSpan.FromSeconds(2),
+			TimeSpan.FromSeconds(0.2),
+			TimeSpan.FromSeconds(0.2))
 		.Then(played => played.Should().Equal(Sound.Bounce));
 
 [Fact]
@@ -347,8 +375,9 @@ public void Initialize()
 {
 	_bounce = Tone(frequency: 330, TimeSpan.FromMilliseconds(90));
 	_corner = Tone(frequency: 660, TimeSpan.FromMilliseconds(400));
-	// The first sound MonoGame plays starts OpenAL, which takes long enough to stall a frame.
-	// Playing it once, silently, while the game initialises moves that cost out of the game loop.
+	// The first sound MonoGame plays starts OpenAL, which takes long enough to stall
+	// a frame. Playing it once, silently, while the game initialises moves that cost
+	// out of the game loop.
 	_bounce.Play(volume: 0, pitch: 0, pan: 0);
 }
 ```

@@ -91,14 +91,17 @@ It's worth knowing that there are a couple of things you can easily get wrong me
 A discard in `Program.cs` works, but it means the composition root has to remember an ordering rule that has nothing to do with *your* game. We can tidy that up with a pair of extension methods though - one to register the game, and one to run instantiation in the correct order:
 
 ```csharp
-public static IServiceCollection AddGame<Implementation>(this IServiceCollection services, Action<GraphicsDeviceManager, IServiceProvider>? configureGraphics = null)
+public static IServiceCollection AddGame<Implementation>(
+	this IServiceCollection services,
+	Action<GraphicsDeviceManager, IServiceProvider>? configureGraphics = null)
 	where Implementation : Game
 	=> services
 		.AddSingleton<Implementation>()
 		.AddSingleton<Game>(provider => provider.GetRequiredService<Implementation>())
 		.AddSingleton(provider =>
 		{
-			var graphics = new GraphicsDeviceManager(provider.GetRequiredService<Game>());
+			var graphics =
+				new GraphicsDeviceManager(provider.GetRequiredService<Game>());
 			configureGraphics?.Invoke(graphics, provider);
 			return graphics;
 		})
@@ -106,8 +109,9 @@ public static IServiceCollection AddGame<Implementation>(this IServiceCollection
 
 public static void RunGame(this IServiceProvider services)
 {
-	// MonoGame's GraphicsDeviceManager registers itself with the Game it is given, so it can't be a
-	// constructor dependency of that Game. It has to exist before Run, so resolve it first.
+	// MonoGame's GraphicsDeviceManager registers itself with the Game it is given, so
+	// it can't be a constructor dependency of that Game. It has to exist before Run,
+	// so resolve it first.
 	// https://github.com/MonoGame/MonoGame/blob/v3.8.6.1/MonoGame.Framework/GraphicsDeviceManager.cs
 	_ = services.GetRequiredService<GraphicsDeviceManager>();
 	var game = services.GetRequiredService<Game>();
@@ -128,7 +132,9 @@ Let's break down what's happening here:
 With that in place, the game's own registrations look like a typical .NET module registration:
 
 ```csharp
-public static IServiceCollection AddBouncingSquare(this IServiceCollection services, PlayfieldOptions playfield)
+public static IServiceCollection AddBouncingSquare(
+	this IServiceCollection services,
+	PlayfieldOptions playfield)
 	=> services
 		.AddSingleton(playfield)
 		.AddSingleton<Bouncer>()
@@ -192,7 +198,8 @@ Sooner or later something in your game needs one of MonoGame's own objects, like
 So forward them explicitly instead. These are the lines I skipped when we first looked at `AddGame`:
 
 ```csharp
-.AddSingleton<IGraphicsDeviceService>(provider => provider.GetRequiredService<GraphicsDeviceManager>())
+.AddSingleton<IGraphicsDeviceService>(
+	provider => provider.GetRequiredService<GraphicsDeviceManager>())
 .AddSingleton(provider => provider.GetRequiredService<Game>().Content)
 .AddSingleton(provider => provider.GetRequiredService<Game>().Window);
 ```
@@ -214,7 +221,8 @@ There's a second, quieter problem: there's no graphics device at all before `Run
 MonoGame already has a way out of both, and it's game components. A `DrawableGameComponent` depends on the game, rather than the other way round, so there's no cycle, and MonoGame calls its `LoadContent` once the device exists and its `Draw` every frame. So the drawing lives in a component that the container builds:
 
 ```csharp
-internal sealed class SquareRenderer(Game game, Bouncer bouncer) : DrawableGameComponent(game)
+internal sealed class SquareRenderer(Game game, Bouncer bouncer)
+	: DrawableGameComponent(game)
 {
 	private SpriteBatch? _spriteBatch;
 	private Texture2D? _pixel;
@@ -252,11 +260,13 @@ internal sealed class SquareRenderer(Game game, Bouncer bouncer) : DrawableGameC
 Registering a component with the container is a two-liner, and the loop we skipped over in `RunGame` hands every registered component to the game before it runs:
 
 ```csharp
-public static IServiceCollection AddGameComponent<Component>(this IServiceCollection services)
+public static IServiceCollection AddGameComponent<Component>(
+	this IServiceCollection services)
 	where Component : class, IGameComponent
 	=> services
 		.AddSingleton<Component>()
-		.AddSingleton<IGameComponent>(provider => provider.GetRequiredService<Component>());
+		.AddSingleton<IGameComponent>(
+			provider => provider.GetRequiredService<Component>());
 ```
 
 `SquareRenderer` gets its `Bouncer` the same way the game does, and the game's constructor stays exactly as small as it was.
@@ -326,7 +336,9 @@ Compare that with `Services`, where you'd get nothing at all until the game is r
 Actually running the game, window and all, is an integration test. It's worth having, but not on every build, so FluentGwt makes it opt-in and makes it say why:
 
 ```csharp
-[IntegrationFact(IntegrationJustification.Display, "Opens a real window and reads back what it drew")]
+[IntegrationFact(
+	IntegrationJustification.Display,
+	"Opens a real window and reads back what it drew")]
 public Task WhenTheGameRunsThenTheSquareIsDrawn()
 	=> Context
 		.GivenTheBouncingSquare()

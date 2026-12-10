@@ -89,11 +89,14 @@ As for the pattern, I tested a reproduction of it rather than the packages thems
 The fix is to stop treating the game as one of the host's services and give it what it actually needs, which is one thread that builds it, runs it and disposes it, with the host started before and stopped after. Here's the extension method that does it:
 
 ```csharp
-public static async Task RunGame(this IHost host, CancellationToken cancellationToken = default)
+public static async Task RunGame(
+	this IHost host,
+	CancellationToken cancellationToken = default)
 {
-	// MonoGame expects one thread to create, run and dispose the game, and the host disposes its
-	// services as soon as it's asked to stop, without waiting for the game loop. So the host is
-	// started without awaiting (keeping this thread), and only stopped once the game has gone.
+	// MonoGame expects one thread to create, run and dispose the game, and the host
+	// disposes its services as soon as it's asked to stop, without waiting for the
+	// game loop. So the host is started without awaiting (keeping this thread), and
+	// only stopped once the game has gone.
 	var starting = host.StartAsync(cancellationToken);
 	if (starting.IsFaulted)
 		await starting;
@@ -144,8 +147,14 @@ The playfield's size and the square's speed now come from `appsettings.json`, ar
 services
 	.AddOptions<PlayfieldOptions>()
 	.Bind(playfield)
-	.Validate(options => options.Width > 0 && options.Height > 0 && options.Speed > 0, "The playfield needs a positive width, height and speed.")
-	.Validate(options => options.SquareSize > 0 && options.SquareSize < options.Width && options.SquareSize < options.Height, "The square must fit inside the playfield.")
+	.Validate(
+		options => options.Width > 0 && options.Height > 0 && options.Speed > 0,
+		"The playfield needs a positive width, height and speed.")
+	.Validate(
+		options => options.SquareSize > 0 &&
+			options.SquareSize < options.Width &&
+			options.SquareSize < options.Height,
+		"The square must fit inside the playfield.")
 	.ValidateOnStart();
 ```
 
@@ -175,7 +184,8 @@ internal sealed class FrameTally
 A game component bumps `FrameTally` every time it's drawn:
 
 ```csharp
-internal sealed class FrameCounter(Game game, FrameTally tally) : DrawableGameComponent(game)
+internal sealed class FrameCounter(Game game, FrameTally tally)
+	: DrawableGameComponent(game)
 {
 	public override void Draw(GameTime gameTime) => tally.Increment();
 }
@@ -184,7 +194,11 @@ internal sealed class FrameCounter(Game game, FrameTally tally) : DrawableGameCo
 And the background service reads it once a second:
 
 ```csharp
-internal sealed partial class FrameRateReporter(FrameTally tally, TimeProvider time, ILogger<FrameRateReporter> logger) : BackgroundService
+internal sealed partial class FrameRateReporter(
+	FrameTally tally,
+	TimeProvider time,
+	ILogger<FrameRateReporter> logger)
+	: BackgroundService
 {
 	private PeriodicTimer? _timer;
 	private long _previous;
@@ -204,7 +218,8 @@ internal sealed partial class FrameRateReporter(FrameTally tally, TimeProvider t
 
 	protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 	{
-		var timer = _timer ?? throw new InvalidOperationException("The reporter must be started before it can run.");
+		var timer = _timer ?? throw new InvalidOperationException(
+			"The reporter must be started before it can run.");
 		while (await timer.WaitForNextTickAsync(stoppingToken))
 		{
 			var current = tally.Frames;
@@ -213,7 +228,10 @@ internal sealed partial class FrameRateReporter(FrameTally tally, TimeProvider t
 		}
 	}
 
-	[LoggerMessage(EventId = 1, Level = LogLevel.Debug, Message = "Drawing {FramesPerSecond} frames per second")]
+	[LoggerMessage(
+		EventId = 1,
+		Level = LogLevel.Debug,
+		Message = "Drawing {FramesPerSecond} frames per second")]
 	private partial void LogFrameRate(long framesPerSecond);
 }
 ```
@@ -238,7 +256,8 @@ public Task WhenTheSquareIsWiderThanThePlayfieldThenThePlayfieldIsRejected()
 		.GivenTheBouncingSquare()
 		.GivenSetting("Playfield:SquareSize", "700")
 		.WhenResolvingThePlayfield()
-		.ThenThrows<OptionsValidationException>(failure => failure.Message.Should().Contain("square must fit"));
+		.ThenThrows<OptionsValidationException>(
+			failure => failure.Message.Should().Contain("square must fit"));
 ```
 
 The reporter is tested on fake time. The fixture's clock only moves when the test moves it, so a second passes exactly when the test says so:
@@ -258,7 +277,8 @@ public Task WhenASecondPassesThenOnlyThatSecondsFramesAreCounted()
 There's one wrinkle. The report is written on the thread pool *after* the clock moves, so the test has to wait for it rather than assume it's there. FluentGwt's `WaitForLog` (new in 1.6) does exactly that:
 
 ```csharp
-public static When<FrameRateReporterTests.Fixture, string> WhenASecondPasses(this Given<FrameRateReporterTests.Fixture> given)
+public static When<FrameRateReporterTests.Fixture, string> WhenASecondPasses(
+	this Given<FrameRateReporterTests.Fixture> given)
 	=> given.When(async x =>
 	{
 		x.Time.Advance(TimeSpan.FromSeconds(1));
