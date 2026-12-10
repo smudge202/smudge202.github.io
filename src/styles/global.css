@@ -460,6 +460,22 @@ pre {
 	margin: 0 0 1.15em;
 }
 
+.prose {
+	--code-width: min(56rem, 100vw - 3rem);
+}
+
+@media (min-width: 46rem) {
+	.prose > pre,
+	.prose > .code-tabs {
+		box-sizing: border-box;
+		width: max-content;
+		min-width: 100%;
+		max-width: var(--code-width);
+		margin-left: 50%;
+		transform: translateX(-50%);
+	}
+}
+
 .code-tabs-list {
 	display: flex;
 	flex-wrap: wrap;
