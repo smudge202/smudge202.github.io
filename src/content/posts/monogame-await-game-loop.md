@@ -5,7 +5,6 @@ description: MonoGame has no SynchronizationContext, so the code after an await 
 pubDate: 2027-01-01
 tags: [monogame, dotnet, csharp, testing]
 series: monogame-di
-draft: true
 ---
 
 The bouncing square from [part three](/monogame-scope-per-frame/) now plays a chime whenever it hits a corner exactly. It'd be nice to know how many times it's managed to hit one, and nicer still if the count survived closing the game. That means reading a file when the game starts and writing one every time the square finds a corner.
