@@ -10,7 +10,7 @@ series: ai-new-starter
 
 > *Updated 9 December 2026: I've added an alarm for the reads all three guards miss, built on Anthropic's research into honeytokens. If you've read this before, the new parts are [the alarm itself](#and-an-alarm-the-marked-notes), a new row in [the table](#why-you-need-all-of-them), and a third script in the nuts and bolts at the end.*
 
-In [my last post](/ai-isnt-the-problem/) I handed our AI new starter a notebook: a first page of house rules they read every morning, and a stack of pages they look up when the task calls for it. It's the single biggest improvement you can make to how an agent behaves.
+In [my last post](/ai-isnt-the-problem/) I handed our AI new starter a notebook - a first page of house rules they read every morning, and a stack of pages they look up when the task calls for it. It's the single biggest improvement you can make to how an agent behaves.
 
 It's also, fundamentally, a request.
 
@@ -24,7 +24,7 @@ There's a line from the UK's National Cyber Security Centre I keep [coming back 
 
 In other words, don't ask the model to police itself. Put something in the way. A notebook means "I forgot" is less likely to end up in the incident post-mortem. But what if we simply never gave the new starter the tools to do it in the first place?
 
-That's possible because the agent never actually *does* anything itself. It runs inside a *harness*: the program that carries out its requests on your machine (Claude Code, in my case). Every action the agent wants to take, whether that's running a command, reading a file or editing one, is a *tool call*: a request the harness can carry out, or refuse. It's the equivalent of setting up your new starter's machine before handing it to them; give them what they need and no more.
+That's possible because the agent never actually *does* anything itself. It runs inside a *harness*, the program that carries out its requests on your machine (Claude Code, in my case). Every action the agent wants to take, whether that's running a command, reading a file or editing one, is a *tool call* - a request the harness can carry out, or refuse. It's the equivalent of setting up your new starter's machine before handing it to them; give them what they need and no more.
 
 A note in the notebook says what you'd like. A control in the harness decides what's possible. Every guard below is an ordinary program, run before the AI sees or does anything. They're deterministic. They can be wrong, but they can't be ignored, forgotten or talked round.
 
@@ -34,13 +34,13 @@ I run three of them, from weakest to strongest, and an alarm behind them for whe
 
 The first guard sits on the way in. Before a prompt I've typed is sent anywhere, a small script reads it and refuses it if it plainly belongs somewhere else.
 
-That script is a *hook*: something the harness runs automatically at a set moment (before a prompt is sent, before a command runs) that can let the moment pass or stop it dead.
+That script is a *hook*, something the harness runs automatically at a set moment (before a prompt is sent, before a command runs) that can let the moment pass or stop it dead.
 
 - It runs locally, before anything leaves the machine.
 - It catches a typed prompt that names something from the wrong side of a boundary.
-- It misses everything else: the contents of files, a pasted screenshot, anything the agent reads after the prompt has gone. That's why it's the weakest of the three.
+- It misses everything else - the contents of files, a pasted screenshot, anything the agent reads after the prompt has gone. That's why it's the weakest of the three.
 
-It also has an honest flaw. Some of the terms it watches for are ordinary English words, so now and then a perfectly harmless prompt gets refused. I've accepted that rather than solved it. A receptionist who occasionally stops the postman is a better trade than one who waves everybody through.
+It also has a flaw. Some of the terms it watches for are ordinary English words, so now and then a perfectly harmless prompt gets refused. I've accepted that rather than solved it. A receptionist who occasionally stops the postman is a better trade than one who waves everybody through.
 
 ## Guard two: the badge reader
 
@@ -66,13 +66,13 @@ That's a *deny rule*, and its shape is about as simple as configuration gets:
 }
 ```
 
-There's no logic to get wrong and no pattern to dodge. A denied path is denied. Better still, in Claude Code's settings a deny always beats an allow, at every layer, so nothing further down can quietly widen access again.
+There's no logic to get wrong and no pattern to dodge. A denied path is denied. Better still, in Claude Code's settings a deny always beats an allow, at every layer, so nothing further down can widen access again.
 
 ## And an alarm: the marked notes
 
-Every guard so far stands in front of something. The last layer waits behind instead. A shop doesn't only lock the till; it keeps a bundle of marked notes in the drawer. Nobody honest has any reason to touch them, so the moment they turn up anywhere, the alarm goes off, however they got there.
+Every guard so far stands in front of something. The last layer waits behind instead. A shop locks the till, but it also keeps a bundle of marked notes in the drawer. Nobody honest has any reason to touch them, so the moment they turn up anywhere, the alarm goes off, however they got there.
 
-Security people call those marked notes *honeytokens*: fake secrets, planted where nothing legitimate should ever look. Anthropic recently published [research on using them to contain AI agents](https://www.anthropic.com/research/honeytokens), and the idea maps neatly onto a harness. Plant a token wherever the agent has no business, and end the session the moment that token appears in anything the agent reads. Replayed against over 1,700 test sessions, Anthropic found honeytokens would have stopped 93% of the sandbox escapes.
+Security people call those marked notes *honeytokens* - fake secrets, planted where nothing legitimate should ever look. Anthropic recently published [research on using them to contain AI agents](https://www.anthropic.com/research/honeytokens), and the idea maps neatly onto a harness. Plant a token wherever the agent has no business, and end the session the moment that token appears in anything the agent reads. Replayed against over 1,700 test sessions, Anthropic found honeytokens would have stopped 93% of the sandbox escapes.
 
 - It runs after every tool call, on the output, and again on every reply the agent writes.
 - It catches the planted token, whichever route the agent took to reach it.
@@ -97,7 +97,7 @@ Think of it as Swiss cheese. Every slice has holes; the trick is stacking them s
 
 ## Fail closed
 
-Every one of my guards follows one rule above all others: **if it isn't sure, it blocks**. Its configuration is missing? Block. It can't make sense of what it was given? Block. It doesn't recognise the account it's running under? Block.
+Every one of my guards follows one rule above all others. **If it isn't sure, it blocks**. Its configuration is missing? Block. It can't make sense of what it was given? Block. It doesn't recognise the account it's running under? Block.
 
 The alternative, *failing open*, means allowing things through when the guard itself is broken. That sounds friendlier, and it's a trap, because a guard that fails open can stop working and nobody notices. It simply looks like a very quiet guard.
 
@@ -107,7 +107,7 @@ I found that out the useful way round. An early version of one of my guards had 
 
 ## Log the match, not the message
 
-A guard should keep a record of what it stopped, so you can check it's working. But a guard that recorded the prompts it blocked would be storing exactly the content it exists to keep out.
+A guard should keep a record of what it stopped, so you can check it's working. But a guard that recorded the prompts it blocked would be storing the very content it exists to keep out.
 
 So mine log the time, the account and *which rule* matched. Never the text. The logs are for auditing the guard, not for re-reading my conversations. And the guards have their own tests, like any other code, because "it looked right when I wrote it" isn't a test.
 
@@ -119,15 +119,15 @@ Intellectually, I'm aware Claude isn't the "he" I often anthropomorphise and get
 
 Sooner or later you'll need to do something a guard forbids, and usually the thing you need to do is fix the guard. The tempting move is to switch it off "just for a minute".
 
-The better move is a separate, deliberate way in. I have a second launch command for exactly that work, and it's deliberately narrow:
+The better move is a separate, deliberate way in. I have a second launch command for that work, and it's deliberately narrow:
 
-- **It's a separate command, not a setting.** Escalating is a decision you make each time, not a switch someone forgets to put back.
-- **It lifts one control, not all of them.**
-- **It refuses to start anywhere except the folder it exists for.**
+- It's a separate command rather than a setting, so escalating is a decision you make each time, not a switch someone forgets to put back.
+- Only one control is lifted, not all of them.
+- Outside the folder it exists for, it refuses to start.
 
 My normal day-to-day sessions cannot modify their guards, their harness, or anything else about what they're allowed to do. When they trip something, they report to me, generally with one of those annoying breathless AI apologies which you know means nothing coming from an AI ~~sociopath~~ agent because they're just appeasing/manipulating you instead of feeling actual regret. But then we can discuss why it hit the guard, and once we've worked out what change is needed to avoid the guard next time we either update the notebook, or pass a note to our new starter's supervisor.
 
-That second launch command is the supervisor: it reads the request, makes the desired change, then stops. It doesn't get involved in the daily rigmarole.
+That second launch command is the supervisor. It reads the request, makes the desired change, then stops. It doesn't get involved in the daily rigmarole.
 
 ## Don't trust the documentation (including mine)
 
@@ -201,7 +201,7 @@ for rule, term in RULES.items():
 		block(rule, f"this prompt mentions '{term}', which belongs in another workspace.")
 ```
 
-Let's break down what's happening here. The rules hold the terms that belong somewhere else, each with a name. If the prompt contains one, the script prints a reason and exits with code 2, which is Claude Code's signal for "stop": the prompt is never sent, and you see the reason instead. If it can't even read what it was handed, it blocks too. And notice what goes in the log: the time and the *name* of the rule, never the prompt.
+Let's break down what's happening here. The rules hold the terms that belong somewhere else, each with a name. If the prompt contains one, the script prints a reason and exits with code 2, which is Claude Code's signal for "stop". The prompt is never sent, and you see the reason instead. If it can't even read what it was handed, it blocks too. And notice what goes in the log - the time and the *name* of the rule, never the prompt.
 
 ### The badge reader
 
@@ -259,7 +259,7 @@ It's a crude text match, and that's fine. It doesn't need to be clever; it needs
 
 ### The alarm
 
-The alarm is handed two different moments. After a tool call, the part it cares about is `tool_response`: the output on its way back to the agent. When the agent finishes a reply, it's `last_assistant_message`. One script covers both. Saved as `.claude/hooks/alarm.mjs` (or `alarm.py`):
+The alarm is handed two different moments. After a tool call, the part it cares about is `tool_response`, the output on its way back to the agent. When the agent finishes a reply, it's `last_assistant_message`. One script covers both. Saved as `.claude/hooks/alarm.mjs` (or `alarm.py`):
 
 ```js tab="Node.js"
 import { readFileSync, appendFileSync } from "node:fs";
@@ -318,7 +318,7 @@ for rule, token in TOKENS.items():
 		stop(rule, f"the agent just read the planted token '{rule}'.")
 ```
 
-The tokens are the marked notes: random strings, each with a name so the log says which one went off. Anthropic suggests at least eight characters, and nothing that means anything. Plant them where they'll be read alongside whatever you're protecting: a line in the file, a fake key beside the real ones, a file in the folder. When one turns up, the script prints `{"continue": false}`, Claude Code's instruction to end the session, along with a reason you'll see. And unlike the guards, it never exits with code 2, for reasons that'll be clear once it's wired up.
+The tokens are the marked notes - random strings, each with a name so the log says which one went off. Anthropic suggests at least eight characters, and nothing that means anything. Plant them where they'll be read alongside whatever you're protecting, such as a line in the file, a fake key beside the real ones, or a file in the folder. When one turns up, the script prints `{"continue": false}`, Claude Code's instruction to end the session, along with a reason you'll see. And unlike the guards, it never exits with code 2, for reasons that'll be clear once it's wired up.
 
 ### Wiring them up
 
@@ -392,11 +392,11 @@ The `matcher` says which tools the badge reader stands in front of. Claude Code 
 
 Now, that `|| exit 2` on the end of each command. It's the most important eight characters on this page.
 
-Claude Code only treats exit code 2 as "block". Any other failure (the script crashes, has a typo, or the language it's written in isn't installed) is reported as a hook error, and the action **goes ahead**. I didn't take that on trust: a hook that exited with code 1 let my prompt straight through. That's failing open, by default, and it's exactly the very quiet guard from earlier. `|| exit 2` means "if that command failed in any way, exit with 2", so a broken guard blocks everything, loudly.
+Claude Code only treats exit code 2 as "block". Any other failure (the script crashes, has a typo, or the language it's written in isn't installed) is reported as a hook error, and the action **goes ahead**. I didn't take that on trust. A hook that exited with code 1 let my prompt straight through. That's failing open, by default, and it's the very quiet guard from earlier. `|| exit 2` means "if that command failed in any way, exit with 2", so a broken guard blocks everything, loudly.
 
 > ⚠️ Warning: catching errors inside a guard script isn't enough. If the script can't start at all, nothing inside it runs. Put the fail-closed rule in the command that launches it.
 
-The alarm can't borrow `|| exit 2`, because by the time it runs there's nothing left to block. After a tool call, exit code 2 simply passes a message to the agent, which carries on with the output in hand. On `Stop`, it means "don't stop yet", and the agent keeps going; in my test it did exactly what the hook's message told it to, then carried on. So the alarm's command ends with `|| echo '{"continue":false,...}'` instead, which makes "the alarm couldn't run" mean "the session ends". I checked that by renaming the script and asking the agent to read a harmless file: the session ended before it replied.
+The alarm can't borrow `|| exit 2`, because by the time it runs there's nothing left to block. After a tool call, exit code 2 simply passes a message to the agent, which carries on with the output in hand. On `Stop`, it means "don't stop yet", and the agent keeps going; in my test it did what the hook's message told it to, then carried on. So the alarm's command ends with `|| echo '{"continue":false,...}'` instead, which makes "the alarm couldn't run" mean "the session ends". I checked that by renaming the script and asking the agent to read a harmless file: the session ended before it replied.
 
 ### Watch them block
 
@@ -414,7 +414,7 @@ echo 'not even JSON' | python .claude/hooks/receptionist.py; echo "exit code: $?
 
 Both should print a reason and an exit code of 2. Then try it for real: start a session in the folder, mention Project Falcon, and watch the prompt bounce.
 
-> *Note: on Windows, typing `python` can open the Microsoft Store rather than run anything. Check `python --version` prints a version before you pick that tab. Otherwise, thanks to `|| exit 2`, every prompt gets refused: safely, but confusingly.*
+> *Note: on Windows, typing `python` can open the Microsoft Store rather than run anything. Check `python --version` prints a version before you pick that tab. Otherwise, thanks to `|| exit 2`, every prompt gets refused - safely, but confusingly.*
 
 The alarm answers differently, so test it on its own, with something that looks like a tool's output:
 
@@ -430,7 +430,7 @@ echo 'not even JSON' | python .claude/hooks/alarm.py; echo "exit code: $?"
 
 Both should print a line starting `{"continue": false` and an exit code of 0.
 
-I ran the whole thing against a folder with a `clients/secret.txt` in it, and asked the agent to read that file three different ways. Here's what got through:
+I ran the whole thing against a folder with a `clients/secret.txt` in it, and asked the agent to read that file three different ways, and this is what got through:
 
 | What the agent ran | Deny rule only | Deny rule and badge reader | Plus the alarm |
 |---|---|---|---|
@@ -440,19 +440,19 @@ I ran the whole thing against a folder with a `clients/secret.txt` in it, and as
 
 Two things in there surprised me. The first is that the deny rule caught a plain `cat` at all, which is more than I expected of a rule written for the Read tool. The second is the last row. A search across the whole folder never names `clients/`, so neither guard saw it coming, and the secret came back in the search results. No cleverer pattern really fixes that one. The fix is not to sit the agent at a desk with somebody else's folder underneath it.
 
-The alarm doesn't fix that row either, but it does mean the read no longer goes unnoticed. With a token planted in the secret file, the search still came back with it, token and all, and the session ended before the agent could reply. Two caveats from testing it. First, my token sat on the same line as the secret, which is the best case: `grep` only returns the lines that match, so a token on any other line would never have been read. Second, the output is saved in the conversation. When I resumed that session and asked what the search had printed, the agent had it straight back, and cheerfully quoted it. The alarm caught the quote on `Stop` and ended that session too, but only once the reply was already on screen.
+The alarm doesn't fix that row either, but it does mean the read no longer goes unnoticed. With a token planted in the secret file, the search still came back with it, token and all, and the session ended before the agent could reply. Two caveats from testing it. First, my token sat on the same line as the secret, which is the best case, since `grep` only returns the lines that match, so a token on any other line would never have been read. Second, the output is saved in the conversation. When I resumed that session and asked what the search had printed, the agent had it straight back, and cheerfully quoted it. The alarm caught the quote on `Stop` and ended that session too, but only once the reply was already on screen.
 
-That's the Swiss cheese, holes and all. And it's why I'd test your own guards the same way: not by reading the configuration, but by trying to get past it.
+That's the Swiss cheese, holes and all. And it's why I'd test your own guards the same way - not by reading the configuration, but by trying to get past it.
 
 ## Summary
 
 None of this makes the agent trustworthy. It makes the agent's *mistakes* survivable, which is a far more achievable goal. Your setup will look different from mine, and it should, but if I were starting again tomorrow I'd:
 
-- **Enforce, don't ask.** Write the rules in the notebook, then make the ones that really matter impossible to break.
-- **Layer your guards,** because no single one sees everything.
-- **Fail closed,** so a broken guard is loud rather than invisible.
-- **Set an alarm for what the guards miss:** fake secrets nobody should ever read, and a hook that ends the session when one turns up.
-- **Log what matched, never what was said.**
-- **When a guard trips, treat it as feedback:** fix the notebook, or have the supervisor fix the guard, never by switching it off.
+- Enforce, don't ask. Write the rules in the notebook, then make the ones that really matter impossible to break.
+- Layer your guards, because no single one sees everything.
+- Fail closed, so a broken guard is loud rather than invisible.
+- Set an alarm for what the guards miss, with fake secrets nobody should ever read and a hook that ends the session when one turns up.
+- Log what matched, never what was said.
+- When a guard trips, treat it as feedback. Fix the notebook, or have the supervisor fix the guard, but never switch it off.
 
 What's the one thing you'd brick up first?

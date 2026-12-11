@@ -11,7 +11,7 @@ I started writing this post in December 2017. It got to about six and a half tho
 
 The other half didn't rot at all. And as it turns out, the problem it was about hasn't gone anywhere either.
 
-Web Forms never came to .NET Core. It still ships in .NET Framework 4.8.1, it's supported for as long as the version of Windows it's sat on, and an awful lot of it is still quietly taking orders, booking appointments and printing invoices. A fair few of those applications are now looked after by someone who never chose Web Forms, and may not be a .NET developer at all. They inherited it, along with the job, the business or the server under the desk.
+Web Forms never came to .NET Core. It still ships in .NET Framework 4.8.1, it's supported for as long as the version of Windows it's sat on, and an awful lot of it is still taking orders, booking appointments and printing invoices. A fair few of those applications are now looked after by someone who never chose Web Forms, and may not be a .NET developer at all. They inherited it, along with the job, the business or the server under the desk.
 
 If that's you, the good news is that most of this post isn't about .NET. Working out what the thing does, deciding where you want to end up, and moving it over a slice at a time works the same whatever you're moving to. Where it does get specific, it's in the [In practice](#in-practice-asp-net-core) section near the end, for anyone staying with .NET.
 
@@ -19,20 +19,20 @@ So, how do you get off it without betting the company?
 
 ## Estate
 
-Whenever I've inherited *heritage* software, my first job has never been the migration itself. It's establishing the *estate*: what the software actually does.
+Whenever I've inherited *heritage* software, my first job has never been the migration itself. It's establishing the *estate* - what the software actually does.
 
 Most legacy code I've worked on was being maintained by developers who weren't around for its whole history. The original authors are long gone, and what's left is speculation and grey areas. But your number one job is still to understand the functionality of the suite.
 
 Not *how* it works. And as amusing or aggravating as the *why-it-works-that-way* might be, that isn't important yet either.
 
-*Yet*. Because if I'm honest, the why is my favourite part of legacy work. Reverse engineering the decisions behind a codebase is half exploring the map in an adventure game, poking into every dark corner to see what's there, and half getting inside your opponent's head in a PvP match: work out what they were thinking and you can predict where the next surprise is hiding before it finds you. Get good at it, and the estate stops being a minefield and starts being a puzzle.
+*Yet*. Because, truth be told, the why is my favourite part of legacy work. Reverse engineering the decisions behind a codebase is half exploring the map in an adventure game, poking into every dark corner to see what's there, and half getting inside your opponent's head in a PvP match. Work out what they were thinking and you can predict where the next surprise is hiding before it finds you. Get good at it, and the estate stops being a minefield and starts being a puzzle.
 
 ### Tact
 
 Those that know me well probably wouldn't use the word "tact" in the same sentence as my name. Bad code **really** gripes me, and my mouth has a habit of moving before my brain catches up. That never helped anyone, so I've had to set myself a couple of ground rules:
 
 - Presume the bizarre and downright crazy code you come across was driven by a reason you simply can't see, and that not seeing it is *your* shortcoming.
-- Accept that decisions were made under constraints you can't fathom, and that complaining about it changes precisely nothing.
+- Accept that decisions were made under constraints you can't fathom, and that complaining about it changes nothing at all.
 
 Every estate has its lore, and the quickest way to learn it is from the people who already know it. They'll tell you about the outage that explains that odd retry loop, or the customer whose contract is the reason a feature can never be switched off. Ask questions, starting from the high-level design and digging down where you need to, and make a real effort not to point fingers. If the people answering don't know how bad (I think) their code is, I'd much rather show them by example later on than shame them now.
 
@@ -56,7 +56,7 @@ Either way, there are, broadly, two ways to get from where you are to where you 
 
 ### Top-Down
 
-Knowing what the product does, how would you write it from scratch? As a team, sketch the system you'd want: the stack, the architecture, the deployment, security and resilience. That *ideal* system, which will change as you learn more, is your goal. The question becomes how you arrive at it *iteratively*.
+Knowing what the product does, how would you write it from scratch? As a team, sketch the system you'd want, covering the stack, the architecture, the deployment, security and resilience. That *ideal* system, which will change as you learn more, is your goal. The question becomes how you arrive at it *iteratively*.
 
 The stack is the team's call, not Web Forms'. If the people looking after it know TypeScript or Python better than C#, that's a perfectly good answer, and nothing in the rest of this post needs the new application to be .NET.
 
@@ -68,9 +68,9 @@ If your plan is *File → New Solution* and one day flicking a switch, chances a
 
 So work in slices instead, each one moving a little more of the estate into your ideal system, and each one shippable on its own. And no, you don't need to plan every slice of the current product up front. You'd be planning against an estate you only half understand, and the plan would be wrong by the second slice anyway. I look for three things:
 
-- **The hardest path:** the area everyone is scared to touch.
-- **The hottest path:** the most used. Those web server logs from your mining earn their keep here.
-- **The most requested area:** wherever users keep asking for changes.
+- The hardest path, which is the area everyone is scared to touch.
+- The hottest, or most used, path. Those web server logs from your mining earn their keep here.
+- The most requested path, wherever users keep asking for changes.
 
 Then I sit down with the team and the stakeholders and decide which of those goes first. Once that slice is done, run the analysis again. The estate will look different from the other side of it, and so will the priorities.
 
@@ -84,11 +84,11 @@ You stay in a *hybrid* state for longer than you would top-down. But if you're f
 
 There's a pragmatic vs. dogmatic balance to strike, mind you. Leave your stakeholders in a bind and you're doing your company more harm than good, whatever your intentions. As the bug count falls and confidence in the team grows, you may well find the door to the top-down approach creaking open anyway.
 
-Here's the good news, though. Both approaches arrive at the **same technique**.
+The good news, though, is that both approaches arrive at the **same technique**.
 
 ## Strangling it
 
-Martin Fowler called it the [*strangler fig*](https://martinfowler.com/bliki/StranglerFigApplication.html): a new application grows around the old one, takes over a piece at a time, and the old one is eventually left with nothing to do.
+Martin Fowler called it the [*strangler fig*](https://martinfowler.com/bliki/StranglerFigApplication.html). A new application grows around the old one, takes over a piece at a time, and the old one is eventually left with nothing to do.
 
 In 2017 I was describing this as *the proxy technique*, and it came with an apology about unpublished repositories. */sigh*. These days it's a well-trodden path, and the shape is simple. A reverse proxy goes in front, on the domain the users already know. Anything the new application has a route for goes to the new application. Everything else falls through to Web Forms, which now sits behind it:
 
@@ -104,9 +104,9 @@ In 2017 I was describing this as *the proxy technique*, and it came with an apol
             └─────────────────────────────┘
 ```
 
-The proxy can be the new application itself, which is how the ASP.NET Core route works, or something that sits in front of both: nginx, Caddy, or your cloud provider's load balancer. Either way, on day one there are no new routes and it forwards *everything*. Users notice nothing. That's the point: you can put it live, at the speed a DNS change propagates, before you've migrated a single page.
+The proxy can be the new application itself, which is how the ASP.NET Core route works, or something that sits in front of both, such as nginx, Caddy, or your cloud provider's load balancer. Either way, on day one there are no new routes and it forwards *everything*. Users notice nothing, so you can put it live, at the speed a DNS change propagates, before you've migrated a single page.
 
-Once it's live, **the old application should only be reachable through the proxy.** Lock it down at the network, not just by hoping nobody finds the old hostname.
+Once it's live, **the old application should only be reachable through the proxy.** Lock it down at the network, rather than hoping nobody finds the old hostname.
 
 ### Who's asking?
 
@@ -114,11 +114,13 @@ Forwarding requests is the easy bit; any of those proxies will do it in a few li
 
 A typical Web Forms application keeps the logged-in user in a cookie it encrypts with its own `machineKey`, and keeps session state in the memory of its own worker process. Neither is readable from outside. Even when session is stored in SQL Server, it's serialised in a format only .NET Framework understands. So the first page you move that needs to know who's logged in, or what's in their basket, hits a wall.
 
-There are three ways through it, and they combine well:
+There are three ways through it, and they combine well.
 
-- **Ask the old application.** Add a small endpoint to it that answers "who is this, and what's in their session?" for the cookie it's given. The new application forwards the user's cookie and gets an answer back. That is exactly what Microsoft's adapters do for you if the new application is ASP.NET Core; on any other stack you build it yourself.
-- **Move sign-in out first.** Put login behind an external identity provider (Entra ID, Auth0, Keycloak and their ilk) using OpenID Connect, and have both applications trust it. It's a bigger first slice, but afterwards neither application depends on the other to know who's asking, and login stops being the last thing stuck in the old one.
-- **Shrink the session.** Every session key is a value two applications now have to agree on. Your estate notes list them, and in my experience a good number turn out to be caches, or leftovers from a page that no longer exists. Move what's real into the database or the URL, and delete the rest. The fewer keys there are, the less there is to share.
+The first is to ask the old application. Add a small endpoint to it that answers "who is this, and what's in their session?" for the cookie it's given. The new application forwards the user's cookie and gets an answer back. That is what Microsoft's adapters do for you if the new application is ASP.NET Core; on any other stack you build it yourself.
+
+The second is to move sign-in out first. Put login behind an external identity provider (Entra ID, Auth0, Keycloak and their ilk) using OpenID Connect, and have both applications trust it. It's a bigger first slice, but afterwards neither application depends on the other to know who's asking, and login stops being the last thing stuck in the old one.
+
+The third is to shrink the session. Every session key is a value two applications now have to agree on. Your estate notes list them, and in my experience a good number turn out to be caches, or leftovers from a page that no longer exists. Move what's real into the database or the URL, and delete the rest. The fewer keys there are, the less there is to share.
 
 Whichever you choose, you'll be making changes to the old application, and that means writing some C#. There's no getting round it. But it's a few lines in one or two files, not a project, and once it's done you shouldn't need to go back.
 
@@ -126,7 +128,7 @@ Whichever you choose, you'll be making changes to the old application, and that 
 
 From here, migrating is the same small loop, over and over:
 
-1. Pick the next slice: the hardest, hottest or most requested, as agreed [above](#top-down).
+1. Pick the hardest, hottest or most requested slice next, as agreed [above](#top-down).
 2. Rebuild its routes in the new application, with tests.
 3. Ship it. The new routes now win, and the fallback stops seeing that traffic.
 4. Watch the logs on both sides until you're confident nothing still reaches the old pages.
@@ -143,7 +145,7 @@ Step two said *with tests*, and that's easy enough in the new application, whate
 
 Web Forms is notoriously hard to test from the inside. The logic tends to live in code-behind files, tangled up with the page lifecycle, and the framework builds the pages itself, so you can't easily hand them anything to test with. So don't start from the inside. Start from the outside.
 
-Michael Feathers calls these *characterisation tests*: tests that record what the application **does**, not what it should do. Drive a real browser at a route, fill in the form, and assert on what comes back. [Playwright](https://playwright.dev/) will do that from TypeScript, Python, Java or C#, so you can write them in whatever the team knows. A browser also deals with Web Forms' hidden `__VIEWSTATE` field for you, which is why posting a form from a plain HTTP test rarely gets you far.
+Michael Feathers calls these *characterisation tests*, because they record what the application **does**, not what it should do. Drive a real browser at a route, fill in the form, and assert on what comes back. [Playwright](https://playwright.dev/) will do that from TypeScript, Python, Java or C#, so you can write them in whatever the team knows. A browser also deals with Web Forms' hidden `__VIEWSTATE` field for you, which is why posting a form from a plain HTTP test rarely gets you far.
 
 The win is that these tests are about the *route*, not the code behind it. When a slice moves, point the same tests at the proxy. If they still pass, the move didn't change anything a user can see. And the list of routes from your mining is, near enough, the list of tests to write.
 
@@ -155,8 +157,8 @@ If you're staying with .NET, there's also a way to get the logic out of the code
 
 When the destination is ASP.NET Core, the strangler fig is Microsoft's own [recommended path](https://learn.microsoft.com/en-us/aspnet/core/migration/fx-to-core/start), built from two shipped pieces:
 
-- [**YARP**](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/yarp-overview), a reverse proxy that runs inside an ASP.NET Core application, so the new application *is* the proxy.
-- The [**System.Web adapters**](https://learn.microsoft.com/en-us/aspnet/core/migration/fx-to-core/inc/remote-app-setup), which are the "ask the old application" option done for you: the new application shares session state and authentication with the old one, and your class libraries can compile against `HttpContext` on both.
+- [YARP](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/servers/yarp/yarp-overview), a reverse proxy that runs inside an ASP.NET Core application, so the new application *is* the proxy.
+- The [System.Web adapters](https://learn.microsoft.com/en-us/aspnet/core/migration/fx-to-core/inc/remote-app-setup), which are the "ask the old application" option done for you. The new application shares session state and authentication with the old one, and your class libraries can compile against `HttpContext` on both.
 
 ```text
             ┌─────────────────────────────┐
@@ -232,21 +234,21 @@ protected void Application_Start()
 }
 ```
 
-There's also a module entry for `web.config` and an `appSettings` key; the [remote app setup guide](https://learn.microsoft.com/en-us/aspnet/core/migration/fx-to-core/inc/remote-app-setup) has both, and is worth reading against whichever package version you install, because these calls have shifted between releases.
+There's also a module entry for `web.config` and an `appSettings` key; the [remote app setup guide](https://learn.microsoft.com/en-us/aspnet/core/migration/fx-to-core/inc/remote-app-setup) has both. Read it against whichever package version you install, because these calls have shifted between releases.
 
 A few things the guide says that are easy to skim past:
 
-- **Every session key needs registering, on both sides, with its type.** Web Forms serialised session with `BinaryFormatter`; the adapters don't, and an unregistered key is an error rather than a quiet `null`. That list of session keys from your mining pays for itself here.
-- **The API key must parse as a GUID** and match on both sides. Keep it in configuration, not code.
-- **Windows authentication isn't supported** by remote authentication, and logging in and out still goes through the old application until you move it.
+- Every session key needs registering, on both sides, with its type. Web Forms serialised session with `BinaryFormatter`; the adapters don't, and an unregistered key is an error rather than a quiet `null`. That list of session keys from your mining pays for itself here.
+- The API key must parse as a GUID and match on both sides. Keep it in configuration, not code.
+- Remote authentication doesn't support Windows authentication, and logging in and out still goes through the old application until you move it.
 
-Shared class libraries get the same treatment in miniature. Where they reach for `HttpContext`, swap the `System.Web` reference for the `Microsoft.AspNetCore.SystemWebAdapters` package and multi-target them, so the same code compiles for both applications while the move is underway.
+Shared class libraries get the same treatment in miniature. Where they reach for `HttpContext`, swap the `System.Web` reference for the `Microsoft.AspNetCore.SystemWebAdapters` package and multi-target them, so the same code compiles for both applications whilst the move is underway.
 
 ### Testing from the inside
 
 The reason Web Forms has always resisted dependency injection is that the framework constructs your pages for you, and it insisted on a public parameterless constructor to do it. No parameters, no (constructor) injection. In 2017 my answer was an `IHttpModule` that hunted for the greediest constructor and invoked it by reflection on a page that already existed. It worked. I wouldn't wish it on anyone.
 
-You *could* reach for the [Service Locator](https://blog.ploeh.dk/2010/02/03/ServiceLocatorisanAnti-Pattern/) instead, but you *should not*. And since .NET Framework 4.7.2 you don't need to, because Web Forms gained a hook for exactly this: `HttpRuntime.WebObjectActivator`. Give it an `IServiceProvider` and the framework asks it for pages, user controls and master pages, constructor parameters and all.
+You *could* reach for the [Service Locator](https://blog.ploeh.dk/2010/02/03/ServiceLocatorisanAnti-Pattern/) instead, but you *should not*. And since .NET Framework 4.7.2 you don't need to, because Web Forms gained a hook for this, `HttpRuntime.WebObjectActivator`. Give it an `IServiceProvider` and the framework asks it for pages, user controls and master pages, constructor parameters and all.
 
 The catch is that it asks for almost *everything*, including plenty of its own internal types that your container has never heard of. So the provider needs to fall back gracefully, something like the following:
 
@@ -303,11 +305,11 @@ As you can see, the page is now almost nothing. That's the real win. The logic l
 
 None of this is a silver bullet, and as ever your mileage will vary, so don't take it for gospel. But if I were sat in front of a Web Forms estate tomorrow, whatever I was moving it to, I'd:
 
-- **Establish the estate first**, with tact, and come away with a list of routes and session keys.
-- **Put a proxy in front on day one**, forwarding everything, before migrating anything.
-- **Decide how the new application will know who's asking** before the first slice needs it.
-- **Pin the old behaviour down with tests from the outside**, so it's tested before it moves.
-- **Move a slice at a time (hardest, hottest or most requested), delete what you replaced, then re-run the analysis.**
-- **Never schedule a switch-over day.** If you find yourself planning one, you've drifted back into the big rewrite.
+- Establish the estate first, with tact, and come away with a list of routes and session keys.
+- Put a proxy in front on day one, forwarding everything, before migrating anything.
+- Before the first slice needs it, decide how the new application will know who's asking.
+- Pin the old behaviour down with tests from the outside, so it's tested before it moves.
+- Move a slice at a time (hardest, hottest or most requested), delete what you replaced, then re-run the analysis.
+- Never schedule a switch-over day. If you find yourself planning one, you've drifted back into the big rewrite.
 
-If you've done this recently, especially with a large estate or onto something other than .NET, I'd genuinely like to hear what bit you. The comments are below.
+If you've done this recently, especially with a large estate or onto something other than .NET, I'd love to hear what bit you. The comments are below.

@@ -12,7 +12,7 @@ I've spent thousands of hours working alongside AI coding agents, across persona
 
 Since the introduction of LLMs and coding assistants (beyond ol' IntelliSense and ReSharper suggestions), I've heard every objection going. It makes things up. It writes code nobody understands. It'll leak your data. It buries reviewers in changes nobody can read.
 
-Here's the thing: I agree with all of them. What I don't agree with is the conclusion people draw.
+Truth be told, I agree with all of them. What I don't agree with is the conclusion people draw.
 
 ## How they get you
 
@@ -26,10 +26,10 @@ Then the problems with AI started stacking up, hour after hour shouting into the
 
 ## The objections are fair
 
-- **Confident, wrong answers.** It will invent a function that doesn't exist, in a tone that suggests it wrote the library.
-- **Code nobody understands.** Accept enough suggestions without reading them and you'll own a codebase you can't explain.
-- **Data leaving the building.** Anything you paste, and anything it reads, goes to someone else's servers.
-- **Review overload.** A tool that can write 2,000 lines in a minute can bury a reviewer just as fast.
+- It gives confident, wrong answers, inventing a function that doesn't exist in a tone that suggests it wrote the library.
+- Accept enough suggestions without reading them and you'll own a codebase nobody can explain.
+- Anything you paste, and anything it reads, leaves the building for someone else's servers.
+- Reviewers get overloaded, because a tool that can write 2,000 lines in a minute can bury one just as fast.
 
 ## …and they're the case for guardrails
 
@@ -43,7 +43,7 @@ Point an agent at a bare folder and it sees what the code *does*. It doesn't see
 
 We have to remember, LLMs are somewhere between predictive text and a dice roll probability engine. They take one of the most likely next words, one at a time, with some randomness thrown in. They have no idea what path is right, only which is *plausible*. So if we want *right*, we have to set them up for success.
 
-Think of a very fast, very well-read new starter on their first day: brilliant at the general case, oblivious to your house rules until somebody writes them down. In my experience most poor results come from missing context, not a weak model.
+Think of a very fast, very well-read new starter on their first day, brilliant at the general case but oblivious to your house rules until somebody writes them down. In my experience most poor results come from missing context, not a weak model.
 
 > *Note: my own C# conventions, written down for the agent, run to nearly a thousand lines. Essential when it's writing C#; pure noise when it's fixing a shell script. Which is the next problem...*
 
@@ -57,7 +57,7 @@ But what if the summary no longer includes "don't drop the production database"?
 
 ## The notebook
 
-So instead we hand the new starter an actual notebook, not just a single A4. The first page, the `CLAUDE.md`, is read at the start of every session and holds the obvious rules, like "never print a secret". The rest of the pages are what Claude calls *skills*, and it keeps a table of contents of them, so it knows "if you're touching the production database, turn to page 7 and read the 'don't drop the damned database again!' notes there".
+So instead we hand the new starter an actual notebook rather than a single A4. The first page, the `CLAUDE.md`, is read at the start of every session and holds the obvious rules, like "never print a secret". The rest of the pages are what Claude calls *skills*, and it keeps a table of contents of them, so it knows "if you're touching the production database, turn to page 7 and read the 'don't drop the damned database again!' notes there".
 
 When a session feels like it's doing something related to a skill, it'll go read the relevant page. In full. This doesn't *fix* the context problem, but it does mean the A4 only holds what's relevant to the task at hand, rather than everything you've ever told it.
 
@@ -108,7 +108,7 @@ description: Rules for anything that touches the production database. Read befor
 
 The bit between the `---` lines is the table of contents entry. The `description` is the only part the agent sees all the time, so it needs to say what the page covers *and* when to turn to it. Everything below is only read when that description matches the job at hand.
 
-I checked that, too. Asked to clear old orders out of the production database, the session opened the page before writing anything, then came back with a row count to run first (on the reporting replica) and a backup step. Asked for a one-liner to count the lines in a file, it never opened the page at all. That's the whole point: the rules were there when they mattered, and took up no room on the A4 when they didn't.
+I checked that, too. Asked to clear old orders out of the production database, the session opened the page before writing anything, then came back with a row count to run first (on the reporting replica) and a backup step. Asked for a one-liner to count the lines in a file, it never opened the page at all. The rules were there when they mattered, and took up no room on the A4 when they didn't.
 
 ### Fixing the notes
 
@@ -126,14 +126,14 @@ Start a session in the folder and ask it to list the house rules it was given. I
 
 ## Summary
 
-There are layers of controls for Claude, and I'm sure each of the alternatives has its own like-for-like mechanics as they all compete for global dominance. But the first step to getting any AI assistant to understand you is the same: tell it what you're talking about. You wouldn't let a new starter loose on your stuff without at least handing them the notebook, so why are so many of us doing exactly that with these agents?
+There are layers of controls for Claude, and I'm sure each of the alternatives has its own like-for-like mechanics as they all compete for global dominance. But the first step to getting any AI assistant to understand you is the same. Tell it what you're talking about. You wouldn't let a new starter loose on your stuff without at least handing them the notebook, so why are so many of us doing just that with these agents?
 
 If you take nothing else away:
 
-- **Assume it remembers nothing you only *said* in the chat.** If it matters, write it in the notebook.
-- **Keep the first page short.** It's read every session, so every line costs.
-- **Put the rest in pages it can look up** when the task calls for them.
-- **When it gets something wrong, fix the notes, not just the answer.** Otherwise you'll be correcting it again tomorrow.
+- Assume it remembers nothing you only *said* in the chat. If it matters, write it in the notebook.
+- Keep the first page short, because it's read every session and every line costs.
+- The rest goes in pages it can look up when the task calls for them.
+- When it gets something wrong, fix the notes as well as the answer, or you'll be correcting it again tomorrow.
 
 That only really answers the first objection on that list, mind you. Code nobody understands, data leaving the building and drowning reviewers need more than a good notebook, and I'll write about those too. I know I will, because I've had Claude set up a job that nags me every Sunday when there's nothing queued, and unlike the new starter, the damned thing never sleeps.
 
