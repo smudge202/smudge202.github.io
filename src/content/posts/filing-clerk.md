@@ -1,7 +1,7 @@
 ---
 title: Meet the clerk at the filing cupboard
 searchTitle: "Stopping parallel AI agents overwriting each other's work"
-description: Run more than one AI agent on a project and they'll quietly overwrite each other. The fix I built routes every write through one door, and it turns out a door is the perfect place to check a lot more than that.
+description: Run more than one AI agent on a project and they'll quietly overwrite each other. The fix I built routes every write through one door, and it turns out that a door is the perfect place to check a lot more than that.
 pubDate: 2026-12-16
 tags: [ai, claude, workflow]
 series: ai-new-starter
@@ -9,7 +9,7 @@ series: ai-new-starter
 
 At the end of [the last post](/many-desks/) I'd hired a whole floor of AI new starters, one per desk, each with their own notebook pages and their own keys. Which left one obvious question hanging. What happens when two of them reach for the same file at the same time?
 
-Because once you've got one agent doing useful work, the next step feels obvious. Run two. Or four. It feels like hiring, and for about a day, it is. Then you notice a change you watched being made has vanished without warning, because another session saved over it.
+Because once you've got one agent doing useful work, the next step feels obvious. Run two. Or four. It feels like hiring, and for about a day, it is. Then you notice that a change you watched being made has vanished without warning, because another session saved over it.
 
 ## The lost update
 
@@ -61,7 +61,7 @@ And that's the real lesson, the one I didn't see coming. **Once every write goes
 
 **The clerk nags.** I don't want comments in my code unless they explain something the code can't. It's written in the notebook, in no uncertain terms. And yet, once a long session's sheet of A4 has been summarised a few times, that rule is just the sort of thing that falls out. So now, when an agent tries to land a code file with a fresh comment in it, the clerk sends it straight back with a sternly worded note along the lines of "are you *sure* you need that? Because you've been told a thousand times." It's the same idea as [the guards](/three-guards/): a rule that kept being forgotten becomes a check that can't be.
 
-**The clerk redirects.** My mod has localisation files, the text the game shows players, kept in several files whose indexes have to agree with each other. Getting that right means remembering a fiddly set of rules across multiple files, every single time. I could write those rules in the notebook and hope every new starter follows them perfectly. Instead, the clerk flatly refuses to file anything that touches a localisation file, and points the agent at a separate tool built to do that job, correctly, every time. Translations don't go in the cupboard; take them to the translation desk.
+**The clerk redirects.** My mod has localisation files, the text the game shows players, kept in several files whose indexes have to agree with each other. Getting that right means remembering a fiddly set of rules across multiple files, every single time. I could write those rules in the notebook and hope that every new starter follows them perfectly. Instead, the clerk flatly refuses to file anything that touches a localisation file, and points the agent at a separate tool built to do that job, correctly, every time. Translations don't go in the cupboard; take them to the translation desk.
 
 That one generalises well. **When a job has fiddly rules spanning several files, don't teach every new starter. Build a desk that does it properly, and send them there.**
 

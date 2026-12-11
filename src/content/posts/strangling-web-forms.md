@@ -46,7 +46,7 @@ Don't try to memorise and diagram everything. Take notes, correct any documentat
 
 ## Goal
 
-You might think the goal should have come before the estate. But I'd start establishing the estate on day one of any role, whatever the objectives turn out to be.
+You might think that the goal should have come before the estate. But I'd start establishing the estate on day one of any role, whatever the objectives turn out to be.
 
 Sometimes part of the goal is chosen for you. If the application runs on .NET Framework 4.6.2, support for *that* ends on **12 January 2027**, so for some of you this has stopped being a "one day" conversation.
 

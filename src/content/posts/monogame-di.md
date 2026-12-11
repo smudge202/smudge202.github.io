@@ -69,7 +69,7 @@ public GraphicsDevice GraphicsDevice
 }
 ```
 
-`Game` is looking the device up lazily, the first time anything asks, and unless your own code asks sooner, the first thing to ask is `Game.Run()`. It checks for a device before doing anything else, and asks the manager to create one if there isn't one yet. That also means the device doesn't exist until `Run` starts, so nothing could have used it any earlier, with or without us introducing a container.
+`Game` is looking the device up lazily, the first time anything asks, and unless your own code asks sooner, the first thing to ask is `Game.Run()`. It checks for a device before doing anything else, and asks the manager to create one if there isn't one yet. This also means that the device doesn't exist until `Run` starts, so nothing could have used it any earlier, with or without us introducing a container.
 
 And that's all the room we need. The container can build the game first, with whatever constructor you like, and the manager can come afterwards, as long as it's in place before `Run`. Stripped right back, the whole trick is three lines:
 
@@ -88,7 +88,7 @@ It's worth knowing that there are a couple of things you can easily get wrong me
 
 ## Let the container own it
 
-A discard in `Program.cs` works, but it means the composition root has to remember an ordering rule that has nothing to do with *your* game. We can tidy that up with a pair of extension methods though - one to register the game, and one to run instantiation in the correct order:
+A discard in `Program.cs` works, but it means that the composition root has to remember an ordering rule that has nothing to do with *your* game. We can tidy that up with a pair of extension methods though - one to register the game, and one to run instantiation in the correct order:
 
 ```csharp
 public static IServiceCollection AddGame<Implementation>(
@@ -123,7 +123,7 @@ public static void RunGame(this IServiceProvider services)
 
 Let's break down what's happening here:
 
-- The game is registered once, as its own type, and `Game` is forwarded to that same instance. Our `RunGame` extension only ever needs to know it's running *a* game, not which one.
+- The game is registered once, as its own type, and `Game` is forwarded to that same instance. Our `RunGame` extension only ever needs to know that it's running *a* game, not which one.
 - A factory builds the graphics device manager from the registered game, so the container owns it and disposes it alongside everything else when the provider goes away.
 - Since the game can't receive the manager, `configureGraphics` is how you set things like the back buffer size, at the correct point in the sequence.
 - Resolving the manager before running is the ordering rule, written down once in `RunGame`, with the one comment in the sample explaining why. I don't write many comments, but that discard will look weird to me when I come back to it in three months and don't remember why.

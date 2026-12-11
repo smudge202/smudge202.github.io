@@ -12,7 +12,7 @@ It isn't the `abstract` keyword, for a start. That's related, but when people ta
 
 ## Messages, not method calls
 
-I find the best place to start is with [Alan Kay](https://en.wikipedia.org/wiki/Alan_Kay), one of the fathers of object-orientated programming, who described it like this:
+I find that the best place to start is with [Alan Kay](https://en.wikipedia.org/wiki/Alan_Kay), one of the fathers of object-orientated programming, who described it like this:
 
 > OOP to me means only messaging, local retention and protection and hiding of state-process, and extreme late-binding of all things.
 
@@ -43,9 +43,9 @@ internal sealed class PlaceOrder
 }
 ```
 
-It reads nicely. The details of parsing and storing are tucked away inside `ArgumentParser` and `OrdersDatabase`, so you could argue it's already abstracted.
+It reads nicely. The details of parsing and storing are tucked away inside `ArgumentParser` and `OrdersDatabase`, so you could argue that it's already abstracted.
 
-But look at what `PlaceOrder` still knows. It knows the *names* of the classes that do the work. It knows how to construct them. It knows the database needs disposing. And it knows that "telling someone" means writing to the console. Change any of those and `PlaceOrder` changes too, even though placing an order hasn't changed at all. In Alan Kay's terms, it isn't sending messages. It's walking over to the other desk and doing the job itself.
+But look at what `PlaceOrder` still knows. It knows the *names* of the classes that do the work. It knows how to construct them. It knows that the database needs disposing. And it knows that "telling someone" means writing to the console. Change any of those and `PlaceOrder` changes too, even though placing an order hasn't changed at all. In Alan Kay's terms, it isn't sending messages. It's walking over to the other desk and doing the job itself.
 
 ## Saying what you need
 
@@ -65,7 +65,7 @@ internal sealed class PlaceOrder(OrderParser parser, OrderStore store, ILogger<P
 
 `PlaceOrder` now asks for something that can parse an order, something that can store one, and somewhere to say it's done. It doesn't know what's behind any of them. Store it in SQL, in a queue, in a test's in-memory list: `PlaceOrder` never finds out, and never needs to change.
 
-You'll have noticed the dependencies arrive through the constructor. That's *dependency injection*, and it isn't the goal. It's the most straightforward way to *get* the goal, which is a consumer that only knows what it needs. You can inject concrete classes all day long and still have code that knows far too much.
+You'll have noticed that the dependencies arrive through the constructor. That's *dependency injection*, and it isn't the goal. It's the most straightforward way to *get* the goal, which is a consumer that only knows what it needs. You can inject concrete classes all day long and still have code that knows far too much.
 
 ## So who does know?
 
@@ -127,7 +127,7 @@ What I do instead is name the *implementation* for its mechanism: `SqlOrderStore
 
 That has a side effect I've come to value even more than the naming. The `I` makes it effortless to write `Repository : IRepository`, a pair of names that tells you nothing except that somebody split them. I've lost count of the codebases where every class had a matching interface, not because anything needed one, but because that's what you were told to do. Take the `I` away and you can't name the pair until you've answered a question. What makes *this* implementation different from any other? If the answer is "SQL", you've got `SqlOrderStore`. If you can't come up with an answer at all, that's worth listening to. There may not be a reason for the abstraction yet. You'll still see `ILogger` and `IServiceCollection` in my code, mind you. When a framework has already named its interface, that's its name, and renaming it would just confuse everyone.
 
-If your team uses the `I` and is happy with it, I'm not going to tell you you're wrong. Consistency within a codebase matters far more than which side of this you land on. But if you've never questioned it, ask yourself what the `I` actually tells you that the name doesn't.
+If your team uses the `I` and is happy with it, I'm not going to tell you that you're wrong. Consistency within a codebase matters far more than which side of this you land on. But if you've never questioned it, ask yourself what the `I` actually tells you that the name doesn't.
 
 ## Summary
 

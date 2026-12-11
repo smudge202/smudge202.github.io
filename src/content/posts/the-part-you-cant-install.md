@@ -15,7 +15,7 @@ It isn't gone. So it isn't in the files.
 
 ## The office is installable. The manager isn't.
 
-If you've followed the series, you'll know I think of every AI session as a new starter - bright-eyed, well read, and oblivious to your house rules until somebody writes them down. Everything I've built since is the office around them. The notebook, the locks, the desks, the clerk at the filing cupboard, the whiteboard.
+If you've followed the series, you'll know that I think of every AI session as a new starter - bright-eyed, well read, and oblivious to your house rules until somebody writes them down. Everything I've built since is the office around them. The notebook, the locks, the desks, the clerk at the filing cupboard, the whiteboard.
 
 You can copy an office. You can hand someone my notebook, my badge readers and my filing clerk, and they'll get real benefit from all of them. What you can't hand over is how I manage the new starter once they're sat at the desk. And as best I can tell, that's where most of what's left of the difference lives.
 
@@ -61,7 +61,7 @@ Ask an agent to make a change and it'll make the change. Ask it to make the chan
 
 My agents don't commit, push and publish on their own. They can do a lot of the work leading up to it, but I keep at least one of the final steps for myself, and I read what I'm about to send before I send it.
 
-That isn't distrust. It's the moment where I find out what I'm putting my name to. And I need it, because the misses aren't all the agent's. In the same week as those two mistakes above, I committed a post that was still marked as a draft, which meant it would never have gone live, and nobody would have noticed. Claude's type error broke this blog's very first deploy; my missed line would have broken the schedule. Keeping the last step doesn't mean I'm the safer of the two. Two sets of eyes simply miss less than one.
+That isn't distrust. It's the moment where I find out what I'm putting my name to. And I need it, because the misses aren't all the agent's. In the same week as those two mistakes above, I committed a post that was still marked as a draft, which meant that it would never have gone live, and nobody would have noticed. Claude's type error broke this blog's very first deploy; my missed line would have broken the schedule. Keeping the last step doesn't mean that I'm the safer of the two. Two sets of eyes simply miss less than one.
 
 Claude helps me draft and edit these posts, which makes this habit more important, not less: every word that goes out has been through my own read first.
 
@@ -115,7 +115,7 @@ Staging is the agent's job. The commit and the push are mine.
 
 ## So what can I actually share?
 
-None of this means the shared setup is wasted. It's the floor everyone stands on, and it catches a huge amount before any of these habits come into play. But when someone asks me for the rest, this is the best answer I have:
+None of this means that the shared setup is wasted. It's the floor everyone stands on, and it catches a huge amount before any of these habits come into play. But when someone asks me for the rest, this is the best answer I have:
 
 - Stay close enough to the work to notice when it's wrong.
 - Every correction should become a rule, so the mistake only happens once.

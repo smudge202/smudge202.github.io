@@ -87,7 +87,7 @@ None of that is a reason to never use it. It's a price. The question is whether 
 
 At one previous job, I'd say we were. Or, at the very least, it kept a decent-sized test team very busy, because they'd been taught SpecFlow's syntax. They wrote `.feature` files themselves, based on the product owner's user stories, and those files constantly needed correcting by developers so the steps stayed reusable, which is the phrasing problem above with real people attached.
 
-There was a pattern in who needed the fewest corrections, too. The testers who wrote the best Gherkin were the ones who'd worked out how a value travels from one step to the next, because they could see the development flow behind the syntax as well as the plain English test. By that point, they were halfway to being developers themselves. More than a few of them made the move. Good for them, but it meant the people best at writing scenarios kept leaving the team that wrote them.
+There was a pattern in who needed the fewest corrections, too. The testers who wrote the best Gherkin were the ones who'd worked out how a value travels from one step to the next, because they could see the development flow behind the syntax as well as the plain English test. By that point, they were halfway to being developers themselves. More than a few of them made the move. Good for them, but it meant that the people best at writing scenarios kept leaving the team that wrote them.
 
 Still, the price was worth paying there, because the scenarios were being read and written by people who weren't writing the code. The shared language was actually being shared.
 
@@ -123,7 +123,7 @@ When I left, the library stayed behind. I'd written most of it, but it was writt
 
 So in 2021 I started again from an empty repository, with nothing in it but a licence and a README. I'll admit there's a commit in that first month titled "add missing tests (rider tripping balls)". Not every day is a good IDE day.
 
-Starting from nothing was a principle, but it was also an opportunity. The first version had grown out of greenfield codebases, iteratively, which meant a few things had been bolted on later rather than designed in. The obvious one was that it only ever started from a fixture. There was no plain Given/When/Then you could use on its own, with nothing set up. This time I wanted the generic chain first, and the fixture-based style built on top of it.
+Starting from nothing was a principle, but it was also an opportunity. The first version had grown out of greenfield codebases, iteratively, which meant that a few things had been bolted on later rather than designed in. The obvious one was that it only ever started from a fixture. There was no plain Given/When/Then you could use on its own, with nothing set up. This time I wanted the generic chain first, and the fixture-based style built on top of it.
 
 The other was a method called `.Postpone()`. Some steps couldn't run in the order they were written. You can't resolve a service from a container whilst you're still registering services into it, so a step that resolved something had to be pushed back until the registrations were done. `.Postpone()` postponed execution of the preceding line, so it could land later, once the fixture was in the state you needed. If you found that sentence tricky to parse, agreed; it always felt awkward, and I assumed that, starting from scratch, I'd find a better way.
 
@@ -155,7 +155,7 @@ The first `Given` stores the tier; the second is a transition that sets up a moc
 
 And then it sat there, for years.
 
-Not because I didn't want it. It simply wasn't published anywhere I could use it, and making it publishable (versioning, packaging, documentation, CI, a README a stranger could follow) was a chunk of work I never had the time for. There were edge cases that still weren't resolving in the direction I wanted, and the mass-appeasing extensibility meant any modification required a large cognitive ingest just to open the solution, let alone make a change.
+Not because I didn't want it. It simply wasn't published anywhere I could use it, and making it publishable (versioning, packaging, documentation, CI, a README a stranger could follow) was a chunk of work I never had the time for. There were edge cases that still weren't resolving in the direction I wanted, and the mass-appeasing extensibility meant that any modification required a large cognitive ingest just to open the solution, let alone make a change.
 
 So in the meantime I went back to good old arrange, act, assert - plain xunit tests, two or three blocks of code, with the arrange optional, along these lines:
 
@@ -203,7 +203,7 @@ Sometimes the better way isn't removing the awkward thing. It's making sure you 
 
 ## Singing from the same hymn sheet
 
-There's a problem I haven't mentioned yet, and no syntax fixes it. Writing a scenario down doesn't mean everyone agrees on what it says. That's true even of the product owner and tester who wrote it, never mind the developer who has to build it.
+There's a problem I haven't mentioned yet, and no syntax fixes it. Writing a scenario down doesn't mean that everyone agrees on what it says. That's true even of the product owner and tester who wrote it, never mind the developer who has to build it.
 
 Many a time, in my experience, a developer has read a spec differently from how it was intended. They're the one writing the code behind it, so they make the test go green on *their* interpretation. That passes review more often than not, because the reviewer has spent the day chipping away at the marketing upload APIs and hasn't stopped to think about how warehouse stock refills should actually work. They lack the context to question it, let alone correct it.
 

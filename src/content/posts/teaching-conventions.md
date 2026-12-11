@@ -8,7 +8,7 @@ tags: [ai, claude, csharp, workflow]
 
 Point an AI agent at a codebase and ask for a new feature, and it'll write code that works. It just won't be *your* code. It'll copy whichever files it happened to read first, fall back on whatever the internet does most often, and leave you correcting the same things, review after review - the comments you didn't want, the exceptions where you'd have returned a result, the test names that describe a method instead of a behaviour.
 
-In [an earlier post](/ai-isnt-the-problem/) I mentioned that my C# conventions, written down for the agent, run to nearly a thousand lines. This is how that file came to exist, and why I think the method matters more than the file.
+In [an earlier post](/ai-isnt-the-problem/) I mentioned that my C# conventions, written down for the agent, run to nearly a thousand lines. This is how that file came to exist, and why I think that the method matters more than the file.
 
 ## Don't write it from memory
 
@@ -35,7 +35,7 @@ The fix that made the whole thing work was splitting every rule in two:
 - The principle is *why* I want something. It comes from my own words and my own code, and it's durable. "A test describes a behaviour, so that it survives a refactor."
 - A convention is *how* that principle is expressed in today's language, on today's framework. It's derived from the principle, not copied from old code.
 
-My preferences hadn't changed in years. The way C# expresses them had changed completely. Keeping the two apart meant the agent could write modern code that still sounded like me, rather than faithfully reproducing 2015-era syntax because that's what the evidence said.
+My preferences hadn't changed in years. The way C# expresses them had changed completely. Keeping the two apart meant that the agent could write modern code that still sounded like me, rather than faithfully reproducing 2015-era syntax because that's what the evidence said.
 
 In the file, an entry looks something like this:
 

@@ -71,13 +71,13 @@ And the version that runs the game when the host has started? It worked on Windo
 
 ## Before you add that package
 
-Before writing any of this myself, I did what most of us would and went looking on NuGet for something that already does it. Both packages I found sit under the `MonoGame.` prefix, which MonoGame has reserved, so neither carries the checkmark that MonoGame's own packages get. That on its own isn't damning. Community packages under a project's prefix are common enough, `MonoGame.Extended` being the obvious example. It does mean the name tells you nothing about who published it.
+Before writing any of this myself, I did what most of us would and went looking on NuGet for something that already does it. Both packages I found sit under the `MonoGame.` prefix, which MonoGame has reserved, so neither carries the checkmark that MonoGame's own packages get. That on its own isn't damning. Community packages under a project's prefix are common enough, `MonoGame.Extended` being the obvious example. It does mean that the name tells you nothing about who published it.
 
 So I dug a little further, and that's where it got murky. Neither package records the commit it was built from, and neither uses SourceLink, so there's no way to tie the DLL you'd download back to the source on GitHub. In one of them, the DLL isn't even named what its repository would build, and the repository was created minutes *after* the package was published. There's very likely an innocent explanation, but "very likely" isn't something I want inside a game I'm shipping. I did decompile them in the end, and the code matches, but that's an evening most people won't spend on every package they add, and it guarantees nothing about the next version.
 
 These are the checks I run before taking on a package I don't know:
 
-- A checkmark beside the package. If a project has reserved its prefix, its own packages show it, and no checkmark means somebody else published it.
+- A checkmark beside the package. If a project has reserved its prefix, its own packages show it, and no checkmark means that somebody else published it.
 - A repository and a commit in the nuspec, or SourceLink. Without one, the source on GitHub is a claim you can't verify.
 - What's in the package. One assembly is what you'd expect, whereas install scripts, `.targets` or `.props` files that run commands, or DLLs nobody mentioned deserve a closer look.
 - Whether the dates line up, since a package published before its repository existed was built from something you can't see.
@@ -289,7 +289,7 @@ public static When<FrameRateReporterTests.Fixture, string> WhenASecondPasses(
 
 `WaitForLog` only counts records written since the step began, so an earlier second's report can't satisfy it, and if the report never comes it fails after a few seconds, listing what *was* logged instead.
 
-What can't be tested without a window is `RunGame` itself, meaning the game on its thread, the host stopping it and everything shutting down cleanly. That's an integration test, opted into the same way as part one's, and this time MonoGame shapes it in two ways. Every window test has to run on the same thread, because MonoGame's UI thread belongs to the whole process. And there can only be one per process, because once a game has been disposed, DesktopGL can't create a graphics device for another. So the sample has exactly one. It stops the host mid-game, which exercises the whole of `RunGame`, and checks the square was drawn.
+What can't be tested without a window is `RunGame` itself, meaning the game on its thread, the host stopping it and everything shutting down cleanly. That's an integration test, opted into the same way as part one's, and this time MonoGame shapes it in two ways. Every window test has to run on the same thread, because MonoGame's UI thread belongs to the whole process. And there can only be one per process, because once a game has been disposed, DesktopGL can't create a graphics device for another. So the sample has exactly one. It stops the host mid-game, which exercises the whole of `RunGame`, and checks that the square was drawn.
 
 ## Summary
 

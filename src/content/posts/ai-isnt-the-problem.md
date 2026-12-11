@@ -59,7 +59,7 @@ But what if the summary no longer includes "don't drop the production database"?
 
 So instead we hand the new starter an actual notebook rather than a single A4. The first page, the `CLAUDE.md`, is read at the start of every session and holds the obvious rules, like "never print a secret". The rest of the pages are what Claude calls *skills*, and it keeps a table of contents of them, so it knows "if you're touching the production database, turn to page 7 and read the 'don't drop the damned database again!' notes there".
 
-When a session feels like it's doing something related to a skill, it'll go read the relevant page. In full. This doesn't *fix* the context problem, but it does mean the A4 only holds what's relevant to the task at hand, rather than everything you've ever told it.
+When a session feels like it's doing something related to a skill, it'll go read the relevant page. In full. This doesn't *fix* the context problem, but it does mean that the A4 only holds what's relevant to the task at hand, rather than everything you've ever told it.
 
 None of these are fancy binary files or executables; they're markdown/text files you can read through as a human, written admittedly in that slightly breathless AI style we're slowly becoming accustomed to. You can correct them when they're wrong, though, and you can even tell Claude to update its notes, skills or memory as it learns, so they keep themselves current.
 
