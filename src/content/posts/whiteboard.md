@@ -7,48 +7,48 @@ tags: [ai, claude, workflow]
 series: ai-new-starter
 ---
 
-By [the last post](/filing-clerk/), my floor of AI new starters had a clerk at the filing cupboard: one door for every change, checked on the way in, so nobody's work gets filed over. That solves the safety half of running a team of agents.
+By [the last post](/filing-clerk/), my floor of AI new starters had a clerk at the filing cupboard - one door for every change, checked on the way in, so nobody's work gets filed over. That solves the safety half of running a team of agents.
 
-It doesn't solve the management half. Which new starter is working on what? Which of them is stuck, which is waiting on me, and which quietly fell over twenty minutes ago? And when I let one go mid-task, as I do [constantly and on purpose](/many-desks/), how does the next one know where to pick up?
+It doesn't solve the management half. Which new starter is working on what? Which of them is stuck, which is waiting on me, and which fell over unnoticed twenty minutes ago? And when I let one go mid-task, as I do [constantly and on purpose](/many-desks/), how does the next one know where to pick up?
 
 Any office answers those questions the same way. There's a whiteboard.
 
 ## The whiteboard
 
-Mine is a kanban board that the agents can read and write. I call it the coordinator, and its job is visibility: what tasks exist, which session has claimed each one, and what state that session is in. Working, waiting on a question, handed over, done.
+Mine is a kanban board that the agents can read and write. I call it the coordinator, and its job is visibility. It shows what tasks exist, which session has claimed each one, and what state that session is in. Working, waiting on a question, handed over, done.
 
 The interesting part is what sits behind it, because the board itself doesn't care. The agents talk to it through one small set of tools, an *MCP server* like the clerk, and behind those tools it can be backed by almost anything:
 
-- **The real project board your team already uses,** a ticket system like Jira.
-- **A website's own API,** in my case the one my gaming group built for running its projects.
-- **A folder of plain files,** one per task, if that's all a project needs.
-- **A tiny database** sat behind the tools, for something in between.
+- The real project board your team already uses, a ticket system like Jira.
+- A website's own API, in my case the one my gaming group built for running its projects.
+- Plain files in a folder, one per task, if that's all a project needs.
+- For something in between, a tiny database sat behind the tools.
 
 Same whiteboard, same pens, whatever wall it's hung on. And a panel in my editor shows me all of it at a glance, so I'm not flicking between terminals asking each new starter how they're getting on.
 
-The board knows each session's state without being told, and how it does that taught me a lesson. The obvious place to track it was a hook on every single tool call. Before committing to it, I measured: about 65 milliseconds added to every call. That doesn't sound like much until you remember how many tool calls a busy session makes. So it runs when a session starts and stops instead, and nobody notices it at all. **Measure the cost of a helper before you decide where it runs.** The obvious place is often the expensive one.
+The board knows each session's state without being told, and how it does that taught me a lesson. The obvious place to track it was a hook on every single tool call. Before committing to it, I measured the cost, which came to about 65 milliseconds added to every call. That doesn't sound like much until you remember how many tool calls a busy session makes. So it runs when a session starts and stops instead, and nobody notices it at all. **Measure the cost of a helper before you decide where it runs.** The obvious place is often the expensive one.
 
 ## Notes that outlive the new starter
 
 This is the part that makes the whole short-contracts habit safe.
 
-Every task on the board carries its own notes. As a new starter works, they record what they've done, what they decided and, crucially, *why*. When they leave, whether I've let them go because their sheet of A4 is nearly full, or because the session simply fell over, those notes stay on the card.
+Every task on the board carries its own notes. As a new starter works, they record what they've done, what they decided and, above all, *why*. When they leave, whether I've let them go because their sheet of A4 is nearly full, or because the session simply fell over, those notes stay on the card.
 
 So the next new starter doesn't start from nothing. They read the card, see what's been tried, and pick up as close as possible to where the last one stopped. Firing new starters constantly would be madness without that. With it, it's just a shift change.
 
-There's a second benefit I didn't plan for: those notes are a decision trail, written at the time by whichever new starter made the call. You don't have to read every handover as it's written (so long as you're keeping an eye on the sessions themselves), and between my old-man memory and the odd wine-fuelled weekend session, remembering why I did that one thing three months ago is a pipe dream. Thankfully, I don't have to. "Hey Claude, why on earth did we order three pairs of pink slippers?" It's all there in the handovers, searchable, and summarised back to me in all its inglorious, wine-spilt detail.
+There's a second benefit I didn't plan for. Those notes are a decision trail, written at the time by whichever new starter made the call. You don't have to read every handover as it's written (so long as you're keeping an eye on the sessions themselves), and between my old-man memory and the odd wine-fuelled weekend session, remembering why I did that one thing three months ago is a pipe dream. Thankfully, I don't have to. "Hey Claude, why on earth did we order three pairs of pink slippers?" It's all there in the handovers, searchable, and summarised back to me in all its inglorious, wine-spilt detail.
 
 ## Questions come to the manager
 
 New starters get stuck. When they do, I don't want them guessing, so their questions go on the board too, against the task, and they come to me. I answer inline from the panel, and the new starter carries on.
 
-My first version had a flaw I should have seen coming: every time a new starter asked a question, it stopped and handed over. A ten-second question cost a whole session, and their replacement had to read themselves back in from scratch. Now a question waits for an answer for a while, and only parks, with a handover note on the card, if nobody replies in time. Most questions get answered while the new starter's still sat there.
+My first version had a flaw I should have seen coming. Every time a new starter asked a question, it stopped and handed over. A ten-second question cost a whole session, and their replacement had to read themselves back in from scratch. Now a question waits for an answer for a while, and only parks, with a handover note on the card, if nobody replies in time. Most questions get answered whilst the new starter's still sat there.
 
 ## A board the whole team can see
 
-When the whiteboard is hooked up to a board real people use, it stops being just my view and becomes the team's. People and agents see the same picture: who's on what, what's blocked, what's waiting. Two people, or two agents, reaching for the same ticket is visible *before* it becomes two of them changing the same file, which is a far cheaper place to find out than the clerk's desk.
+When the whiteboard is hooked up to a board real people use, it stops being just my view and becomes the team's. People and agents see the same picture of who's on what, what's blocked and what's waiting. Two people, or two agents, reaching for the same ticket is visible *before* it becomes two of them changing the same file, which is a far cheaper place to find out than the clerk's desk.
 
-And new starters don't only work tickets; they help write them. A session can help me spec a piece of work out on the board, breaking it into tasks small enough to fit one sheet of A4, with the context the next new starter will need already written on the card.
+And new starters help write the tickets as well as work them. A session can help me spec a piece of work out on the board, breaking it into tasks small enough to fit one sheet of A4, with the context the next new starter will need already written on the card.
 
 > ⚠️ Warning: a board is only as good as what gets written on it. If handovers are optional, the one you need will be the one that's missing.
 
@@ -58,35 +58,38 @@ And new starters don't only work tickets; they help write them. A session can he
 
 Yes, plenty, and you should look at them before you build anything. A few worth knowing about at the time of writing:
 
-- **Claude Code's own [agent teams](https://code.claude.com/docs/en/agent-teams):** an experimental feature where a lead session spins up teammates who share a task list and message each other directly.
-- **Vibe Kanban:** a board that runs several coding agents in parallel, each working in its own isolated copy of the repository. (The company behind it has since shut down, though the tool itself still runs.)
-- **Backlog.md and Beads:** both keep the tasks alongside your code, as markdown files in the repository or in a small versioned database, with tools the agents can call to work them.
-- **The big trackers themselves.** Atlassian now lets you [assign Jira work straight to Claude](https://www.atlassian.com/blog/company-news/claude-agent-for-jira), and both Jira and Linear offer MCP servers so an agent can read and update tickets.
+- Claude Code's own [agent teams](https://code.claude.com/docs/en/agent-teams) are an experimental feature where a lead session spins up teammates who share a task list and message each other directly.
+- Vibe Kanban is a board that runs several coding agents in parallel, each working in its own isolated copy of the repository. (The company behind it has since shut down, though the tool itself still runs.)
+- Backlog.md and Beads both keep the tasks alongside your code, as markdown files in the repository or in a small versioned database, with tools the agents can call to work them.
+- Then there are the big trackers themselves. Atlassian now lets you [assign Jira work straight to Claude](https://www.atlassian.com/blog/company-news/claude-agent-for-jira), and both Jira and Linear offer MCP servers so an agent can read and update tickets.
 
 Any of those might suit you better than mine does. So why did I build my own?
 
-- **It hangs on the walls I already had.** Most of those tools want to be *the* board. Mine is a layer over whichever board a project already uses, so the same tools work over a ticket system, my gaming group's website, or a folder of files.
-- **Handovers are the point, not a feature.** My whole setup depends on letting new starters go early, so the notes on a card have to be good enough to restart from. That's the part I built first.
-- **Questions come to me, and wait.** Agent teams have teammates talk to each other, and you've read how my chatty Cathys got on with that. Mine routes every question to me, and holds it for a while before parking.
-- **It plays by the rest of my rules.** It lives inside the same accounts, guards and clerk as everything else in this series, rather than bringing its own idea of how a session should start, stop or write files.
+My board hangs on the walls I already had. Most of those tools want to be *the* board. Mine is a layer over whichever board a project already uses, so the same tools work over a ticket system, my gaming group's website, or a folder of files.
+
+Handovers are the whole reason it exists. My whole setup depends on letting new starters go early, so the notes on a card have to be good enough to restart from. That's the part I built first.
+
+Questions come to me, and wait. Agent teams have teammates talk to each other, and you've read how my chatty Cathys got on with that. Mine routes every question to me, and holds it for a while before parking.
+
+The board also plays by the rest of my rules. It lives inside the same accounts, guards and clerk as everything else in this series, rather than bringing its own idea of how a session should start, stop or write files.
 
 ## Have Claude build yours
 
-Here's the encouraging part: a board like this isn't a big piece of software. It's a handful of tools (claim a task, update it, leave a handover note, ask a question) and somewhere to keep the cards. That's exactly the kind of thing an agent can build for you in an afternoon, *if* it knows what you want.
+The encouraging part is that a board like this isn't a big piece of software. It's a handful of tools (claim a task, update it, leave a handover note, ask a question) and somewhere to keep the cards. That's the kind of thing an agent can build for you in an afternoon, *if* it knows what you want.
 
 Which is where most attempts go wrong. "Build me a kanban board for agents" gets you a generic one. Give it the facts instead:
 
-- **Where the cards live:** your existing tracker, a folder in the repository, a small database.
-- **The states a task can be in,** and who's allowed to move it between them.
-- **What a handover must contain** before a new starter is allowed to leave.
-- **Who answers questions,** and how long a new starter should wait before parking.
-- **The controls it has to respect:** your accounts, your guards, your write route.
+- Where the cards live, whether that's your existing tracker, a folder in the repository or a small database.
+- The states a task can be in, and who's allowed to move it between them.
+- What a handover must contain before a new starter is allowed to leave.
+- Who answers questions, and how long a new starter should wait before parking.
+- Which controls it has to respect, such as your accounts, your guards and your write route.
 
-Hand it that list (or, frankly, hand it this series) and you'll get a board that fits your team, rather than one your team has to fit around. Then treat it like anything else an agent wrote for you: read it, test it, and make sure it fails closed.
+Hand it that list (or, frankly, hand it this series) and you'll get a board that fits your team, rather than one your team has to fit around. Then treat it like anything else an agent wrote for you, so read it, test it, and make sure it fails closed.
 
 ## In practice
 
-You don't need to build anything to try the idea. The smallest whiteboard is that folder of plain files, plus a few house rules, and you can have it running in five minutes. I tested it against Claude Code 2.1.335 by doing exactly what this post is about: starting a task with one new starter, letting them go halfway through, and sending in a second to finish it.
+You don't need to build anything to try the idea. The smallest whiteboard is that folder of plain files, plus a few house rules, and you can have it running in five minutes. I tested it against Claude Code 2.1.335 by doing what this post is about - starting a task with one new starter, letting them go halfway through, and sending in a second to finish it.
 
 ### The cards
 
@@ -146,7 +149,7 @@ The second-to-last rule wasn't there the first time I ran it. Without it, the se
 
 ### When a folder isn't enough
 
-A folder of files has no way to hold a new starter at their desk while a question waits for you, and nothing stops two of them claiming the same card at once. That's the point to have Claude build you the real thing. Here's the list from earlier, filled in the way I'd hand it over (this brief I haven't run; the folder above I have):
+A folder of files has no way to hold a new starter at their desk whilst a question waits for you, and nothing stops two of them claiming the same card at once. That's the point to have Claude build you the real thing. This is the list from earlier, filled in the way I'd hand it over (this brief I haven't run; the folder above I have):
 
 ```text
 Build me a task board my Claude Code sessions can work through, as an MCP server.
@@ -160,14 +163,14 @@ Build me a task board my Claude Code sessions can work through, as an MCP server
 
 ## Summary
 
-Running several agents at once isn't a matter of opening more terminals. It's a problem every team of humans already solved: a board everyone can see, notes that survive a shift change, and a place to ask questions. The agents just make the old mistakes faster. So, the short version:
+Running several agents at once isn't a matter of opening more terminals. It's a problem every team of humans already solved, with a board everyone can see, notes that survive a shift change, and a place to ask questions. The agents just make the old mistakes faster. So, the short version:
 
-- **Put every task on a board,** with who's on it and what state they're in.
-- **Find out what a hook costs** before you put it on every call.
-- **Make handovers part of the job,** so every shift change starts from the card, not from scratch.
-- **Send questions to a human,** and let them wait a while before they park.
-- **Hang the board on the wall people already look at,** and treat what others write on it with care.
-- **Look at what exists first,** and if you build your own, give the agent the facts, not just the wish.
+- Put every task on a board, with who's on it and what state they're in.
+- Find out what a hook costs before you put it on every call.
+- Make handovers part of the job, so every shift change starts from the card, not from scratch.
+- Send questions to a human, and let them wait a while before they park.
+- Hang the board on the wall people already look at, and treat what others write on it with care.
+- Look at what exists first, and if you build your own, give the agent the facts as well as the wish.
 
 So far, all of this has been one manager, one floor, one set of rules. The harder question is what happens when a whole team of managers wants the same setup, with their own preferences and somebody else's policies to answer to. That's the one I'm working through now.
 

@@ -7,21 +7,21 @@ tags: [ai, claude, workflow]
 series: ai-new-starter
 ---
 
-At the end of [the last post](/many-desks/) I'd hired a whole floor of AI new starters, one per desk, each with their own notebook pages and their own keys. Which left one obvious question hanging: what happens when two of them reach for the same file at the same time?
+At the end of [the last post](/many-desks/) I'd hired a whole floor of AI new starters, one per desk, each with their own notebook pages and their own keys. Which left one obvious question hanging. What happens when two of them reach for the same file at the same time?
 
-Because once you've got one agent doing useful work, the next step feels obvious. Run two. Or four. It feels like hiring, and for about a day, it is. Then you notice a change you watched being made has quietly vanished, because another session saved over it.
+Because once you've got one agent doing useful work, the next step feels obvious. Run two. Or four. It feels like hiring, and for about a day, it is. Then you notice a change you watched being made has vanished without warning, because another session saved over it.
 
 ## The lost update
 
-This isn't an AI problem. It's one of the oldest problems in computing, and it's got a name: the *lost update*.
+This isn't an AI problem. It's one of the oldest problems in computing, and it's got a name, the *lost update*.
 
 Picture two new starters given the same report to fix. Each takes a photocopy back to their desk, makes their changes, and files their copy back in the cupboard. Whoever files last wins. The other's changes aren't merged, aren't flagged, and aren't anywhere. Nobody's told. Both of them think they did their job.
 
 Agents make it worse, in three ways:
 
-- **They're fast.** Two sessions can read, change and save the same file within seconds of each other.
-- **They don't check.** An agent doesn't ask whether a file has changed since it last looked. It saves what it has.
-- **They rewrite generously.** Asked to change one line, an agent will often write out the whole file, so it can undo a colleague's work in a part of the file it never meant to touch.
+- They're fast enough that two sessions can read, change and save the same file within seconds of each other.
+- An agent doesn't check whether a file has changed since it last looked. It saves what it has.
+- Asked to change one line, an agent will often write out the whole file, so it can undo a colleague's work in a part of the file it never meant to touch.
 
 Having watched many a junior developer get a merge conflict wrong and wipe out an afternoon of their own (or someone else's) work, I already knew to keep a close eye on how AI sessions interact. There are a couple of ways to tackle it. The first I tried was letting the sessions talk to each other. Two of them messaged back and forth like a pair of chatty Cathys for about two hours before I finally asked them both what they were doing. Between them they'd essentially agreed a new spec, damn near a new project, and neither could tell me what I'd originally asked for without reading the transcript back.
 
@@ -37,55 +37,55 @@ That something else is a clerk, stood at the filing cupboard. New starters no lo
 
 Mildly annoying for the new starter. Nobody's work disappears.
 
-Behind the metaphor, the clerk is a small program on my machine: an *MCP server*, which is an add-on that gives the agent new tools. Here there are two, and they're the two steps above. Signing out is called *staging*; handing back is called *landing*. A few details make it trustworthy:
+Behind the metaphor, the clerk is a small program on my machine called an *MCP server*, which is an add-on that gives the agent new tools. Here there are two, and they're the two steps above. Signing out is called *staging*; handing back is called *landing*. A few details make it trustworthy:
 
-- **The "version" on the ticket is really a *hash*:** a short fingerprint calculated from a file's contents. Change a single character and the fingerprint changes. It doesn't care about timestamps, so a file "saved" with identical contents hasn't changed, and a confused clock can't fool it.
-- **It's all or nothing.** A change that touches five files lands as five files or not at all, never three of them with two left behind.
-- **It only files where it's told it may.** The program refuses to start without a list of folders it's allowed to write in.
+- The "version" on the ticket is really a *hash*, a short fingerprint calculated from a file's contents. Change a single character and the fingerprint changes. It doesn't care about timestamps, so a file "saved" with identical contents hasn't changed, and a confused clock can't fool it.
+- Landing is all or nothing. A change that touches five files lands as five files or not at all, never three of them with two left behind.
+- The clerk only files where it's told it may, and refuses to start without a list of folders it's allowed to write in.
 
 ## Confession: I didn't build it for that
 
-Here's the thing. Stopping overwrites is a lovely benefit, but it isn't why the clerk exists.
+Stopping overwrites is a lovely benefit, but it isn't why the clerk exists.
 
-One of my side projects is a mod for a game, built in its own development environment: Arma Reforger's Workbench. Workbench watches the project's files, and every time one changes, it recompiles. That's fine when a human saves a file every few minutes. It is *not* fine when an agent changes eleven files in nine seconds. Workbench wants one compile per batch of changes, and an agent writing files one after another gives it a dozen half-finished batches in a row.
+One of my side projects is a mod for a game, built in its own development environment, Arma Reforger's Workbench. Workbench watches the project's files, and every time one changes, it recompiles. That's fine when a human saves a file every few minutes. It is *not* fine when an agent changes eleven files in nine seconds. Workbench wants one compile per batch of changes, and an agent writing files one after another gives it a dozen half-finished batches in a row.
 
 So the clerk's first job was simply timing. The agent signs out the files it needs, works on its copies for as long as it likes, and hands the whole batch back in one go when it's finished. One change on disk, one compile, everybody happy.
 
-If that sounds niche, it's less so than you'd think. Anything that watches files and rebuilds on every change has the same problem: development servers that hot-reload (this blog's own included), game engines that reimport assets whenever one changes, test runners in watch mode, and code editors re-indexing a project. Workbench just happens to be the one that falls over loudly.
+If that sounds niche, it's less so than you'd think. Anything that watches files and rebuilds on every change has the same problem. Development servers that hot-reload (this blog's own included), game engines that reimport assets whenever one changes, test runners in watch mode, and code editors re-indexing a project all share it. Workbench just happens to be the one that falls over loudly.
 
-The overwrite protection came along almost for free. With all the writes already queuing at the clerk, checking the version while they waited was easy.
+The overwrite protection came along almost for free. With all the writes already queuing at the clerk, checking the version whilst they waited was easy.
 
 ## A door is a checkpoint
 
-And that's the real lesson, the one I didn't see coming: **once every write goes through one door, that door is the best place in the building to check things.** So the clerk has picked up a few more jobs.
+And that's the real lesson, the one I didn't see coming. **Once every write goes through one door, that door is the best place in the building to check things.** So the clerk has picked up a few more jobs.
 
-**The clerk nags.** I don't want comments in my code unless they explain something the code can't. It's written in the notebook, in no uncertain terms. And yet, once a long session's sheet of A4 has been summarised a few times, that rule is exactly the sort of thing that falls out. So now, when an agent tries to land a code file with a fresh comment in it, the clerk sends it straight back with a sternly worded note along the lines of "are you *sure* you need that? Because you've been told a thousand times." It's the same idea as [the guards](/three-guards/): a rule that kept being forgotten becomes a check that can't be.
+**The clerk nags.** I don't want comments in my code unless they explain something the code can't. It's written in the notebook, in no uncertain terms. And yet, once a long session's sheet of A4 has been summarised a few times, that rule is just the sort of thing that falls out. So now, when an agent tries to land a code file with a fresh comment in it, the clerk sends it straight back with a sternly worded note along the lines of "are you *sure* you need that? Because you've been told a thousand times." It's the same idea as [the guards](/three-guards/): a rule that kept being forgotten becomes a check that can't be.
 
-**The clerk redirects.** My mod has localisation files: the text the game shows players, kept in several files whose indexes have to agree with each other. Getting that right means remembering a fiddly set of rules across multiple files, every single time. I could write those rules in the notebook and hope every new starter follows them perfectly. Instead, the clerk flatly refuses to file anything that touches a localisation file, and points the agent at a separate tool built to do exactly that job, correctly, every time. Translations don't go in the cupboard; take them to the translation desk.
+**The clerk redirects.** My mod has localisation files, the text the game shows players, kept in several files whose indexes have to agree with each other. Getting that right means remembering a fiddly set of rules across multiple files, every single time. I could write those rules in the notebook and hope every new starter follows them perfectly. Instead, the clerk flatly refuses to file anything that touches a localisation file, and points the agent at a separate tool built to do that job, correctly, every time. Translations don't go in the cupboard; take them to the translation desk.
 
 That one generalises well. **When a job has fiddly rules spanning several files, don't teach every new starter. Build a desk that does it properly, and send them there.**
 
-**Next, the clerk proofreads.** The direction I'm heading in is to make the clerk run the same kind of deterministic checks a build server would, before anything lands: does the code still pass its static analysis, and, if you're feeling brave, do the tests still pass? A change that fails never reaches the cupboard at all, so the agent finds out while it's still sat at the desk with everything in its head, rather than three tasks later.
+**Next, the clerk proofreads.** The direction I'm heading in is to make the clerk run the same kind of deterministic checks a build server would, before anything lands. Does the code still pass its static analysis, and, if you're feeling brave, do the tests still pass? A change that fails never reaches the cupboard at all, so the agent finds out whilst it's still sat at the desk with everything in its head, rather than three tasks later.
 
 > ⚠️ Warning: every check you add at the door is a check every change has to pass. Keep them fast and deterministic, or the clerk becomes the *queue* everyone's stuck in.
 
 ## Closing the side doors
 
-None of this works if the agent can walk round the clerk. So the agent's own built-in ways of writing files are bricked up with deny rules, exactly as in the guards post. The clerk isn't a polite suggestion. It's the one door left open.
+None of this works if the agent can walk round the clerk. So the agent's own built-in ways of writing files are bricked up with deny rules, just as in the guards post. The clerk isn't a polite suggestion. It's the one door left open.
 
 > ⚠️ Warning: allow one direct write "just this once" and every one of those checks is gone. A second way in will get used, usually at the worst possible moment.
 
-Day after day, session after session, I added new memories, new skills, and strongly worded feedback to Anthropic that Claude was ignoring all the rules I'd laid down for it. I'd given it the filing clerk, told it what the clerk does and why, and Claude kept finding new ways into the filing cupboard. Honestly, it felt malicious, like Claude was trying to "hack my system". That's not how AI works though; you've asked it to "do *x*" and when it tried, something that is not you says "not like that", so Claude obediently finds another way to do *x*. It is trying to be helpful, and we can't control what it decides should and should not live on the A4.
+Day after day, session after session, I added new memories, new skills, and strongly worded feedback to Anthropic that Claude was ignoring all the rules I'd laid down for it. I'd given it the filing clerk, told it what the clerk does and why, and Claude kept finding new ways into the filing cupboard. I'll admit it felt malicious, like Claude was trying to "hack my system". That's not how AI works though; you've asked it to "do *x*" and when it tried, something that is not you says "not like that", so Claude obediently finds another way to do *x*. It is trying to be helpful, and we can't control what it decides should and should not live on the A4.
 
-So, not only do we close the side doors; we set an alarm on the door handles.
+So we close the side doors, and set an alarm on the door handles too.
 
 ## The alarm
 
-Every time the clerk files something, it keeps a record of exactly what it filed. So if a file in the cupboard ever changes and the clerk *didn't* file that change, something has come in through a window. When that happens, the alarm goes off: every session stops, and stays stopped until a human has been to look.
+Every time the clerk files something, it keeps a record of what it filed. So if a file in the cupboard ever changes and the clerk *didn't* file that change, something has come in through a window. When that happens, the alarm goes off. Every session stops, and stays stopped until a human has been to look.
 
-The beauty of it is that the alarm doesn't care *how* the change got in. I don't have to predict every window a helpful new starter might climb through; I only have to notice that someone did. It even goes off when *I* edit a file by hand, which is mildly annoying and entirely correct. The alternative is an alarm that has to be told which humans count, and that's an alarm with a hole in it.
+The beauty of it is that the alarm doesn't care *how* the change got in. I don't have to predict every window a helpful new starter might climb through; I only have to notice that someone did. It even goes off when *I* edit a file by hand, which is mildly annoying and quite right. The alternative is an alarm that has to be told which humans count, and that's an alarm with a hole in it.
 
-> ⚠️ Warning: an alarm that isn't watching anything looks exactly like a quiet building. Know exactly which doors and windows it covers.
+> ⚠️ Warning: an alarm that isn't watching anything looks just like a quiet building. Know for certain which doors and windows it covers.
 
 ## In practice
 
@@ -188,7 +188,7 @@ def land_files(files: list[Change]) -> dict:
 clerk.run()
 ```
 
-Let's break down what's happening here. The folders the clerk may file in come in on the command line, and with none, it refuses to start. `stage_files` hands back each file's content along with its version: a hash of what's on disk, or `new` for a file that doesn't exist yet. `land_files` checks *every* file before it writes *any*: one outside the allowed folders, or one that's moved since it was signed out, and nothing lands. Only then does it write each file to a temporary copy and swap them all in, which is close enough to all-or-nothing for a toy. And the `instructions` tell every session that the clerk exists and is the only way in. That last line matters more than it looks.
+Let's break down what's happening here. The folders the clerk may file in come in on the command line, and with none, it refuses to start. `stage_files` hands back each file's content along with its version, which is a hash of what's on disk, or `new` for a file that doesn't exist yet. `land_files` checks *every* file before it writes *any*. If one is outside the allowed folders, or has moved since it was signed out, nothing lands. Only then does it write each file to a temporary copy and swap them all in, which is close enough to all-or-nothing for a toy. And the `instructions` tell every session that the clerk exists and is the only way in. That last line matters more than it looks.
 
 ### Hiring it
 
@@ -238,19 +238,19 @@ The colleague's change was still in the file afterwards. Asked to land a file in
 
 ### The side door
 
-Before I added the `instructions` line, my first test went exactly the way I described earlier. Asked to change one word in a file, the session reached for its built-in Edit tool, got refused by the deny rule, and went straight for `sed` in the shell. It never even looked for the clerk. With the line in, every session I tried staged and landed through the clerk without being told.
+Before I added the `instructions` line, my first test went just the way I described earlier. Asked to change one word in a file, the session reached for its built-in Edit tool, got refused by the deny rule, and went straight for `sed` in the shell. It never even looked for the clerk. With the line in, every session I tried staged and landed through the clerk without being told.
 
-But that line is a request, and you know how I feel about requests by now. The deny rule shuts the agent's own editing tools; the shell is still a side door. A badge reader like the one in [the guards post](/three-guards/) can refuse the obvious shell writes, but there are more ways to write a file from a shell than any pattern will catch. Which is exactly why the alarm exists: this clerk already knows the version of everything it files, so a ledger of those, checked before every prompt, gets you most of the way there.
+But that line is a request, and you know how I feel about requests by now. The deny rule shuts the agent's own editing tools; the shell is still a side door. A badge reader like the one in [the guards post](/three-guards/) can refuse the obvious shell writes, but there are more ways to write a file from a shell than any pattern will catch. Which is why the alarm exists. This clerk already knows the version of everything it files, so a ledger of those, checked before every prompt, gets you most of the way there.
 
 ## Summary
 
 What started as "please stop recompiling eleven times in nine seconds" turned into the most useful piece of my whole setup. If I were building it again tomorrow, I'd:
 
-- **Give agents one way to write files,** and brick up the rest.
-- **Land only if nothing moved,** and hand back the newer version when something did.
-- **Batch the landing** whenever something downstream recompiles on each save.
-- **Turn the rules that keep getting forgotten into checks at the door.**
-- **Give fiddly, multi-file jobs a desk of their own.**
-- **Alarm the cupboard,** so anything that skips the clerk stops everything until a human looks.
+- Give agents one way to write files, and brick up the rest.
+- Land only if nothing moved, and hand back the newer version when something did.
+- Batch the landing whenever something downstream recompiles on each save.
+- Turn the rules that keep getting forgotten into checks at the door.
+- Set up a desk of its own for each fiddly, multi-file job.
+- Alarm the cupboard, so anything that skips the clerk stops everything until a human looks.
 
 So what would your clerk check?
