@@ -77,10 +77,10 @@ So I dug a little further, and that's where it got murky. Neither package record
 
 These are the checks I run before taking on a package I don't know:
 
-- **The checkmark.** If a project has reserved its prefix, its own packages show it. No checkmark means somebody else published it.
-- **A repository and a commit in the nuspec, or SourceLink.** Without one, the source on GitHub is an unverifiable claim, not evidence.
-- **The file list.** One assembly is what you'd expect. Install scripts, `.targets` or `.props` files that run commands, or DLLs nobody mentioned deserve a closer look.
-- **Dates that line up.** A package published before its repository existed was built from something you can't see.
+- A checkmark beside the package. If a project has reserved its prefix, its own packages show it, and no checkmark means somebody else published it.
+- A repository and a commit in the nuspec, or SourceLink. Without one, the source on GitHub is a claim you can't verify.
+- What's in the package. One assembly is what you'd expect, whereas install scripts, `.targets` or `.props` files that run commands, or DLLs nobody mentioned deserve a closer look.
+- Whether the dates line up, since a package published before its repository existed was built from something you can't see.
 
 As for the pattern, I tested a reproduction of it rather than the packages themselves. The source in both repositories runs the game from `ApplicationStarted` and never tells the game when the host stops, though for the reasons above, that's only as good as the link between a repository and its DLL. Both are small, and both have been quiet since 2021 and 2023. If your game is always what ends the process, the pattern gets you a long way. But a host can be asked to stop, and something has to tell the game when it is.
 
@@ -111,11 +111,11 @@ public static async Task RunGame(
 
 Let's break down what's happening here:
 
-- **The host is started, but not awaited.** An `async` method runs on its caller's thread until its first `await` on something that hasn't finished. Nothing is awaited until after the game has gone, so the game is built, run and disposed on the thread that called `RunGame`.
-- **A start-up that has already failed is rethrown straight away.** Awaiting a task that's already finished doesn't change threads, so if the host fails while starting, before anything awaits, you find out before a window ever opens.
-- **The host can stop the game.** `ApplicationStopping` fires when anything asks the host to stop, and `Game.Exit` is safe to call from any thread, because all it does is set a flag the game loop checks.
-- **The game is disposed on its own thread**, by the `using`, the moment the loop finishes. When the host later disposes its services, the game is already gone, so there's nothing left for anyone to wait on.
-- **Only then is the host stopped.** Background services get their stopping signal and their chance to finish.
+- The host is started, but not awaited. An `async` method runs on its caller's thread until its first `await` on something that hasn't finished. Nothing is awaited until after the game has gone, so the game is built, run and disposed on the thread that called `RunGame`.
+- If start-up has already failed, that's rethrown straight away. Awaiting a task that's already finished doesn't change threads, so if the host fails while starting, before anything awaits, you find out before a window ever opens.
+- Stopping works from the host's side too. `ApplicationStopping` fires when anything asks the host to stop, and `Game.Exit` is safe to call from any thread, because all it does is set a flag the game loop checks.
+- The `using` disposes the game on its own thread the moment the loop finishes. When the host later disposes its services, the game is already gone, so there's nothing left for anyone to wait on.
+- Only then is the host stopped, giving background services their stopping signal and their chance to finish.
 
 `ResolveGame` is our own private helper, doing what part one's `RunGame` did before calling `Run`. It resolves the graphics device manager, then the game, then hands the game its components.
 
@@ -295,10 +295,10 @@ What can't be tested without a window is `RunGame` itself, meaning the game on i
 
 The host and the game each want to be in charge of how the process ends, and only one of them knows there's a game loop. If I were putting a MonoGame game on the Generic Host tomorrow, I'd:
 
-- **Give the game one thread for its whole life**, so it's built, run and disposed by the thread that calls `RunGame`.
-- **Start the host without awaiting it**, and stop it only once the game has gone.
-- **Wire stopping both ways**, so the game ending stops the host and the host stopping ends the game.
-- **Keep background services away from MonoGame objects**, sharing only plain, thread-safe state.
-- **Set up anything a background service needs in `StartAsync`**, not at the top of `ExecuteAsync`.
+- Give the game one thread for its whole life, so it's built, run and disposed by the thread that calls `RunGame`.
+- Start the host without awaiting it, and stop it only once the game has gone.
+- Wire stopping both ways, so the game ending stops the host and the host stopping ends the game.
+- Keep background services away from MonoGame objects, sharing only plain, thread-safe state.
+- Set up anything a background service needs in `StartAsync`, not at the top of `ExecuteAsync`.
 
 What's running in the background of your game?

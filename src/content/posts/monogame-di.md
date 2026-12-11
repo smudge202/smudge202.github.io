@@ -123,11 +123,11 @@ public static void RunGame(this IServiceProvider services)
 
 Let's break down what's happening here:
 
-- **The game is registered once**, as its own type, and `Game` is forwarded to that same instance. Our `RunGame` extension only ever needs to know it's running *a* game, not which one.
-- **The graphics device manager is built by a factory** from the registered game, so the container owns it and disposes it alongside everything else when the provider goes away.
-- **`configureGraphics` exists because the game can't receive the manager.** This action lets you set things like the back buffer size and does the configuration at the correct point in the sequence.
-- **`RunGame` resolves the manager before running.** That's the ordering rule, written down once, with the one comment in the sample explaining why. I don't write many comments, but that discard will look weird to me when I come back to it in three months and don't remember why.
-- **`RunGame` also hands the game its components.** Ignore that loop for now; it'll earn its place below.
+- The game is registered once, as its own type, and `Game` is forwarded to that same instance. Our `RunGame` extension only ever needs to know it's running *a* game, not which one.
+- A factory builds the graphics device manager from the registered game, so the container owns it and disposes it alongside everything else when the provider goes away.
+- Since the game can't receive the manager, `configureGraphics` is how you set things like the back buffer size, at the correct point in the sequence.
+- Resolving the manager before running is the ordering rule, written down once in `RunGame`, with the one comment in the sample explaining why. I don't write many comments, but that discard will look weird to me when I come back to it in three months and don't remember why.
+- The loop that hands the game its components can be ignored for now; it'll earn its place below.
 
 With that in place, the game's own registrations look like a typical .NET module registration:
 
@@ -188,8 +188,8 @@ public Game()
 
 Constructing a game isn't free. It records itself in a static, and it creates the *platform*, which on desktop means the window. So:
 
-- **A game is always a singleton.** Register it as transient and every resolution constructs another game, with another platform, and the static quietly switches to the newest one.
-- **Resolving it has side effects.** Anything that resolves the game, a test included, opens a window. Hold that thought.
+- A game is always a singleton. Register it as transient and every resolution constructs another game, with another platform, and the static quietly switches to the newest one.
+- Resolving it has side effects, because anything that resolves the game, a test included, opens a window. Hold that thought.
 
 ## What about MonoGame's own services?
 
@@ -353,11 +353,11 @@ The probe is one more game component, registered by the test alongside the real 
 
 MonoGame's graphics device manager will always need the game before the game can run, so the trick isn't to fight that, it's to do things in the right order. If I were setting up a new MonoGame project tomorrow, I'd:
 
-- **Let the container build the game**, and take the game's dependencies through its constructor, like everywhere else.
-- **Create the `GraphicsDeviceManager` after the game and before `Run`**, once, in an extension method that says why.
-- **Register the game as a singleton**, and never resolve it anywhere a window would be unwelcome.
-- **Forward MonoGame's own services explicitly**, and keep anything that needs them out of the game's constructor. Components are made for it.
-- **Leave `Services` to MonoGame** and keep your own dependencies out of it.
-- **Validate the container in a test**, so a missing registration fails the build rather than the game.
+- Let the container build the game, and take the game's dependencies through its constructor, like everywhere else.
+- Create the `GraphicsDeviceManager` once, after the game and before `Run`, in an extension method that says why.
+- Register the game as a singleton, and never resolve it anywhere a window would be unwelcome.
+- Forward MonoGame's own services explicitly, keeping anything that needs them out of the game's constructor (components are made for it).
+- Leave `Services` to MonoGame, and my own dependencies out of it.
+- Validate the container in a test, so a missing registration fails the build rather than the game.
 
 Have you been using the `Services` bag? Anything you're doing with that bag you couldn't do with dependency injection?

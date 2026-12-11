@@ -111,12 +111,12 @@ public sealed class GameLoopSynchronizationContext : SynchronizationContext
 
 Let's break down what's happening here:
 
-- **`Post` only queues.** Whichever thread finishes the I/O hands what's left of the method to the queue and goes back to the pool.
-- **`RunPending` runs only what was queued before it started.** If the code it runs awaits something that hasn't finished, that continuation lands in the queue for the *next* update, so a chain of awaits can't keep one frame busy waiting. There's no time budget, though, so heavy work after an `await` still costs the frame it runs in.
-- **`RunPending` makes the context current while it runs.** Without that, code resuming here that awaits again wouldn't see the context, and would escape back to the thread pool. A test caught exactly that before this line existed.
-- **Only the game thread runs the queue, and only once at a time.** The first thread to run it becomes the game thread, and any other thread is refused, as is work from the queue trying to run the queue again. The first of those earned its place straight away, catching tests that were quietly running "the game thread" on whichever thread an `await` in the test happened to resume on.
-- **`Send` refuses to block.** Another thread waiting synchronously on the game thread is a frame stall waiting to happen, so it gets told to post instead.
-- **An idle update allocates nothing.** There's a test for that too, since part three made a fuss about garbage.
+- `Post` only queues. Whichever thread finishes the I/O hands what's left of the method to the queue and goes back to the pool.
+- `RunPending` runs only what was queued before it started. If the code it runs awaits something that hasn't finished, that continuation lands in the queue for the *next* update, so a chain of awaits can't keep one frame busy waiting. There's no time budget, though, so heavy work after an `await` still costs the frame it runs in.
+- `RunPending` also makes the context current while it runs. Without that, code resuming here that awaits again wouldn't see the context, and would escape back to the thread pool. A test caught exactly that before this line existed.
+- Only the game thread runs the queue, and only once at a time. The first thread to run it becomes the game thread, and any other thread is refused, as is work from the queue trying to run the queue again. The first of those earned its place straight away, catching tests that were quietly running "the game thread" on whichever thread an `await` in the test happened to resume on.
+- `Send` refuses to block, because another thread waiting synchronously on the game thread is a frame stall waiting to happen, so it gets told to post instead.
+- An idle update allocates nothing, and there's a test for that too, since part three made a fuss about garbage.
 
 Two small pieces put it to work. A game component calls `RunPending` at the start of every update, at whatever update order the composition root gives it. The sample puts it just after part three's frame scope moves on, and before anything else:
 
@@ -356,10 +356,10 @@ There's a window test as well, opted into the same way as part one's. It runs th
 
 MonoGame leaves the code after an `await` to the thread pool, and game state doesn't like being touched from two threads at once. If I were adding asynchronous I/O to a MonoGame game tomorrow, I'd:
 
-- **Install a `SynchronizationContext` on the game thread**, in the composition root, and run its queue once at the start of every update.
-- **Run only what was queued before the update began**, so a chain of awaits can't keep a frame waiting.
-- **Never await inside a method that's given this frame's services.** Capture values, start the work, and let it come back in a later update.
-- **Catch inside any task you discard**, and log what you catch.
-- **Let the game decide when results are dealt with.** The context suits straight-line logic like this; anything with timing rules of its own, like netcode, should pick whatever plumbing serves those rules.
+- Install a `SynchronizationContext` on the game thread, in the composition root, and run its queue once at the start of every update.
+- Run only what was queued before the update began, so a chain of awaits can't keep a frame waiting.
+- Never await inside a method that's given this frame's services. Capture values, start the work, and let it come back in a later update.
+- Catch inside any task you discard, and log what you catch.
+- Let the game decide when results are dealt with. The context suits straight-line logic like this; anything with timing rules of its own, like netcode, should pick whatever plumbing serves those rules.
 
 What's your game waiting on?

@@ -211,10 +211,11 @@ internal sealed class SoundBoard(Speaker speaker)
 
 You could argue `Bouncer` already knows when it's hit two walls, so it could pick the chime itself. In a game this small, it could. But in a real game, the physics, the enemies and the pickups would all be recording what happened during the update, and the thing deciding what the player hears needs all of it at once. A scope gives every one of them the same `WallHits` for this update, and a fresh one for the next.
 
-Two things in `SoundBoard` are easy to miss:
+Two things in `SoundBoard` are easy to miss.
 
-- **`Order = UpdateStages.Audio` makes it run after `Bouncer`** within the same update, or it would read the hits before anyone had recorded them. `Order` becomes the generated component's `UpdateOrder`, which is how MonoGame decides who goes first. The numbers themselves live in one small class of the sample's own, named for the stages of an update, so the order reads as "simulation, then audio" rather than "0, then 100". The obvious next step would be to declare the dependency itself, something like `[EachFrame(After = typeof(Bouncer))]`, and have the generator work out the order, but that's more machinery than a sample this size needs.
-- **The cooldown lives in `SoundBoard`, not in the scope.** A sound lasts far longer than an update (the bounce is 90 ms, about five updates), so if the square clips one wall in one update and the next wall in the update after, two bounces would start 16 ms apart, which sounds worse than either. *Is something already playing?* is a question that spans updates, so it belongs to something that lives across them. Each piece of state gets the lifetime of the question it answers.
+The first is `Order = UpdateStages.Audio`, which makes `SoundBoard` run after `Bouncer` within the same update, or it would read the hits before anyone had recorded them. `Order` becomes the generated component's `UpdateOrder`, which is how MonoGame decides who goes first. The numbers themselves live in one small class of the sample's own, named for the stages of an update, so the order reads as "simulation, then audio" rather than "0, then 100". The obvious next step would be to declare the dependency itself, something like `[EachFrame(After = typeof(Bouncer))]`, and have the generator work out the order, but that's more machinery than a sample this size needs.
+
+The second is that the cooldown lives in `SoundBoard`, not in the scope. A sound lasts far longer than an update (the bounce is 90 ms, about five updates), so if the square clips one wall in one update and the next wall in the update after, two bounces would start 16 ms apart, which sounds worse than either. *Is something already playing?* is a question that spans updates, so it belongs to something that lives across them. Each piece of state gets the lifetime of the question it answers.
 
 For `Bouncer`, the generator writes the following, tidied here for reading:
 
@@ -252,9 +253,9 @@ internal sealed class BouncerUpdateEachFrame : IGameComponent, IUpdateable
 
 Let's break down what's happening here:
 
-- **It never touches the `Game`**, just like `FrameScopeComponent`, so a test can build it without a window.
-- **It resolves the frame's services on every update**, from whichever scope `FrameScopeComponent` created at the start of that update. That's still a call to the container, but from wiring code rather than from `Bouncer`, and that's the difference that matters. ASP.NET Core treats [middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/write) the same way. Middleware is built once at start-up too, so scoped services go in the parameters of its `InvokeAsync` method, and the framework resolves them for each request. (ASP.NET Core also offers the opposite, an `IMiddleware` created afresh for every request, which can take scoped services in its constructor. That works because the object is as short-lived as its dependencies, and `Bouncer` isn't.) `Bouncer`'s signature says what it needs, and a test can hand it a `WallHits` without a container in sight.
-- **It checks its parameters are registered when it's built.** The container can't validate what generated code will ask a scope for at runtime, so a forgotten `AddScoped<WallHits>()` would otherwise get past `ValidateOnBuild` and blow up on the first update. Instead it fails when the game is composed, with a message that says what to do.
+- Like `FrameScopeComponent`, it never touches the `Game`, so a test can build it without a window.
+- The frame's services are resolved on every update, from whichever scope `FrameScopeComponent` created at the start of that update. That's still a call to the container, but from wiring code rather than from `Bouncer`, and that's the difference that matters. ASP.NET Core treats [middleware](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/write) the same way. Middleware is built once at start-up too, so scoped services go in the parameters of its `InvokeAsync` method, and the framework resolves them for each request. (ASP.NET Core also offers the opposite, an `IMiddleware` created afresh for every request, which can take scoped services in its constructor. That works because the object is as short-lived as its dependencies, and `Bouncer` isn't.) `Bouncer`'s signature says what it needs, and a test can hand it a `WallHits` without a container in sight.
+- Its parameters are checked for registrations when it's built. The container can't validate what generated code will ask a scope for at runtime, so a forgotten `AddScoped<WallHits>()` would otherwise get past `ValidateOnBuild` and blow up on the first update. Instead it fails when the game is composed, with a message that says what to do.
 
 The generator also writes an `AddEachFrameUpdates` extension method that registers every adapter as a game component, so the sample's registrations read like any other feature's:
 
@@ -388,11 +389,11 @@ Moving both into `Initialize` made the stutter disappear. I didn't dig into whic
 
 A game has no requests, but an update is close enough to one that per-frame state can be scoped to it. If I were adding per-frame state to a MonoGame game tomorrow, I'd:
 
-- **Decide what a frame is.** One `Update` is the simplest boundary that holds, and Microsoft's container won't nest a second level inside it.
-- **Give each piece of state the lifetime of its question.** *What happened this update?* is scoped; *is something already playing?* spans updates and lives in a singleton.
-- **Create a fresh scope every update**, and measure before worrying about the garbage. On desktop it's noise.
-- **Not pool scopes.** Resetting services in place gives you singletons with flimsier isolation.
-- **Pass per-frame services as method parameters**, never through a long-lived class's constructor or a service locator, and let a generator write the plumbing.
-- **Do start-up work at start-up**, in `Initialize` or `LoadContent`, not the first time something is needed.
+- Decide what a frame is. One `Update` is the simplest boundary that holds, and Microsoft's container won't nest a second level inside it.
+- Give each piece of state the lifetime of its question. *What happened this update?* is scoped; *is something already playing?* spans updates and lives in a singleton.
+- Create a fresh scope every update, and measure before worrying about the garbage. On desktop it's noise.
+- Leave scopes unpooled, because resetting services in place gives you singletons with flimsier isolation.
+- Pass per-frame services as method parameters, never through a long-lived class's constructor or a service locator, and let a generator write the plumbing.
+- Do start-up work at start-up, in `Initialize` or `LoadContent`, not the first time something is needed.
 
 What does your game keep for exactly one frame?
