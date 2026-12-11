@@ -49,7 +49,7 @@ But look at what `PlaceOrder` still knows. It knows the *names* of the classes t
 
 ## Saying what you need
 
-Here's the same thing, with `PlaceOrder` only saying what it needs:
+The same thing, with `PlaceOrder` only saying what it needs, looks like this:
 
 ```csharp
 internal sealed class PlaceOrder(OrderParser parser, OrderStore store, ILogger<PlaceOrder> logger)
@@ -65,11 +65,11 @@ internal sealed class PlaceOrder(OrderParser parser, OrderStore store, ILogger<P
 
 `PlaceOrder` now asks for something that can parse an order, something that can store one, and somewhere to say it's done. It doesn't know what's behind any of them. Store it in SQL, in a queue, in a test's in-memory list: `PlaceOrder` never finds out, and never needs to change.
 
-You'll have noticed the dependencies arrive through the constructor. That's *dependency injection*, and it's worth being clear about its role. It isn't the goal. It's the most straightforward way to *get* the goal, which is a consumer that only knows what it needs. You can inject concrete classes all day long and still have code that knows far too much.
+You'll have noticed the dependencies arrive through the constructor. That's *dependency injection*, and it isn't the goal. It's the most straightforward way to *get* the goal, which is a consumer that only knows what it needs. You can inject concrete classes all day long and still have code that knows far too much.
 
 ## So who does know?
 
-Somebody has to decide that `OrderStore` means SQL today. That decision gets made in exactly one place: the *Composition Root*, a term I'll happily credit to [Mark Seemann's write-up](https://blog.ploeh.dk/2011/07/28/CompositionRoot/), which is still the clearest explanation I know of.
+Somebody has to decide that `OrderStore` means SQL today. That decision gets made in one place only, the *Composition Root*. It's a term I'll happily credit to [Mark Seemann's write-up](https://blog.ploeh.dk/2011/07/28/CompositionRoot/), which is still the clearest explanation I know of.
 
 In a modern .NET application the root is `Program.cs`, and each feature contributes its own registrations through an `AddX` method, the same way Microsoft's own libraries do:
 
@@ -88,13 +88,13 @@ public static class DependencyInjection
 
 `TryAdd` means a host that registers its own `OrderStore` wins, which is exactly what you want when a test, or a different application, needs a different answer.
 
-The one rule I'm strict about: **only the root asks the container for things.** A class that reaches into the container to fetch its own dependencies has quietly gone back to knowing what it needs *and* where to get it. That's the *service locator*, and it undoes everything above.
+There's one rule I'm strict about, and it's that **only the root asks the container for things.** A class that reaches into the container to fetch its own dependencies has gone back to knowing what it needs *and* where to get it. That's the *service locator*, and it undoes everything above.
 
 ## Things you have to dispose
 
 The original example had a `using`, and that's worth a moment. `PlaceOrder` was responsible for creating the database connection *and* disposing of it. If the container injects one instead, who disposes it, and when?
 
-For anything with a lifetime the consumer should control, I reach for a factory: an abstraction whose job is to make a fresh one on request. Happily, for the most common case Microsoft now ships one, so the SQL implementation can look like this:
+For anything with a lifetime the consumer should control, I reach for a factory, an abstraction whose job is to make a fresh one on request. Happily, for the most common case Microsoft now ships one, so the SQL implementation can look like this:
 
 ```csharp
 internal sealed class SqlOrderStore(IDbContextFactory<OrdersContext> contexts) : OrderStore
@@ -121,22 +121,22 @@ public interface OrderStore
 }
 ```
 
-I don't prefix interfaces with an `I`, and I'll be honest that this puts me in the minority; Microsoft's own guidelines say to use one. My reasoning is simple. An abstraction should be named for what it *is*: an `OrderStore` stores orders. How it happens to be declared is exactly the kind of implementation detail the consumer shouldn't care about, and the `I` puts it right at the front of the name. Uncle Bob makes the same argument in *Clean Code*, preferring to leave interfaces unadorned.
+I don't prefix interfaces with an `I`, and I'm aware that puts me in the minority, since Microsoft's own guidelines say to use one. My reasoning is simple. An abstraction should be named for what it *is*, so an `OrderStore` stores orders. How it happens to be declared is just the kind of implementation detail the consumer shouldn't care about, and the `I` puts it right at the front of the name. Uncle Bob makes the same argument in *Clean Code*, preferring to leave interfaces unadorned.
 
 What I do instead is name the *implementation* for its mechanism: `SqlOrderStore`, `ArgumentOrderParser`. The abstraction gets the clean name, because that's the one every consumer reads, and the implementation says how it differs from any other.
 
-That has a side effect I've come to value even more than the naming. The `I` makes it effortless to write `Repository : IRepository`, a pair of names that tells you nothing except that somebody split them. I've lost count of the codebases where every class had a matching interface, not because anything needed one, but because that's what you were told to do. Take the `I` away and you can't name the pair until you've answered a question: what makes *this* implementation different from any other? If the answer is "SQL", you've got `SqlOrderStore`. If you can't come up with an answer at all, that's worth listening to. There may not be a reason for the abstraction yet. You'll still see `ILogger` and `IServiceCollection` in my code, mind you. When a framework has already named its interface, that's its name, and renaming it would just confuse everyone.
+That has a side effect I've come to value even more than the naming. The `I` makes it effortless to write `Repository : IRepository`, a pair of names that tells you nothing except that somebody split them. I've lost count of the codebases where every class had a matching interface, not because anything needed one, but because that's what you were told to do. Take the `I` away and you can't name the pair until you've answered a question. What makes *this* implementation different from any other? If the answer is "SQL", you've got `SqlOrderStore`. If you can't come up with an answer at all, that's worth listening to. There may not be a reason for the abstraction yet. You'll still see `ILogger` and `IServiceCollection` in my code, mind you. When a framework has already named its interface, that's its name, and renaming it would just confuse everyone.
 
-If your team uses the `I` and is happy with it, I'm not going to tell you you're wrong. Consistency within a codebase matters far more than which side of this you land on. But if you've never questioned it, it's worth asking what the `I` actually tells you that the name doesn't.
+If your team uses the `I` and is happy with it, I'm not going to tell you you're wrong. Consistency within a codebase matters far more than which side of this you land on. But if you've never questioned it, ask yourself what the `I` actually tells you that the name doesn't.
 
 ## Summary
 
-None of this is new, and that's rather the point: it's been good advice for a long time. If I were explaining it to a new team tomorrow, I'd say:
+None of this is new, and that's rather the point, since it's been good advice for a long time. If I were explaining it to a new team tomorrow, I'd say:
 
-- **An abstraction removes detail the consumer doesn't need,** and nothing more.
-- **Constructor injection is the means, not the end.** Injecting concrete classes doesn't make code abstract.
-- **Make every wiring decision at the root,** and keep the container out of everything else.
-- **Give things with a lifetime a factory,** so the consumer controls when they're created and disposed.
-- **Name the abstraction for what it is,** and the implementation for how it does it. If there's no difference worth naming, question whether you need the split.
+- An abstraction removes detail the consumer doesn't need, and nothing more.
+- Constructor injection is only the means, and injecting concrete classes doesn't make code abstract.
+- Every wiring decision belongs at the root, with the container kept out of everything else.
+- Anything with a lifetime gets a factory, so the consumer controls when it's created and disposed.
+- Name the abstraction for what it is and the implementation for how it does it, and if there's no difference worth naming, question whether you need the split at all.
 
 Where do you stand on the I?
