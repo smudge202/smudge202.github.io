@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import { site } from '../site.config';
 import { cardSize } from '../og/size';
+import { postsIn } from '../lib/posts';
 
 interface Article {
 	published: Date;
@@ -24,6 +25,7 @@ const { title, searchTitle, description = site.description, noindex = false, mat
 const pageTitle = searchTitle ?? (title ? `${title} | ${site.title}` : `${site.title}: ${site.tagline}`);
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
+const cleanSpaceOpen = (await postsIn('clean-space')).length > 0;
 const image = new URL(card ?? '/gremlin-512.jpg', Astro.site);
 const author = {
 	'@type': 'Person',
@@ -129,6 +131,7 @@ const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, '\
 				<span>© {new Date().getFullYear()} {site.author}</span>
 				<nav aria-label="Elsewhere">
 					<a href="/personal/">Personal</a>
+					{cleanSpaceOpen && <a href="/clean-space/">Clean Space</a>}
 					<a href={site.links.github}>GitHub</a>
 					<a href={site.links.linkedin}>LinkedIn</a>
 					<a href={site.links.stackoverflow}>Stack Overflow</a>

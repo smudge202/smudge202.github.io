@@ -1,0 +1,44 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+type Post = CollectionEntry<'posts'>;
+
+interface Props {
+	title: string;
+	home: string;
+	previous?: Post;
+	next?: Post;
+	topics: { tag: string; posts: Post[] }[];
+}
+
+const { title, home, previous, next, topics } = Astro.props;
+---
+
+<nav class="series-box area-nav" aria-labelledby="area-title">
+	<p class="series-label">From the notes</p>
+	<h2 id="area-title"><a href={home}>{title}</a></h2>
+	<ul>
+		{previous && <li>Before this: <a href={`/${previous.id}/`}>{previous.data.title}</a></li>}
+		{next && <li>After this: <a href={`/${next.id}/`}>{next.data.title}</a></li>}
+		<li><a href={home}>Every {title} post</a></li>
+	</ul>
+	{
+		topics.map(({ tag, posts }) => (
+			<>
+				<h3>More on {tag}</h3>
+				<ul>
+					{posts.slice(0, 3).map((post) => (
+						<li>
+							<a href={`/${post.id}/`}>{post.data.title}</a>
+						</li>
+					))}
+					{posts.length > 3 && (
+						<li>
+							<a href={`/tags/${tag}/`}>Everything on {tag}</a>
+						</li>
+					)}
+				</ul>
+			</>
+		))
+	}
+</nav>

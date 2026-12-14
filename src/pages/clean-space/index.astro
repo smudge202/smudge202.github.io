@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostList from '../../components/PostList.astro';
+import { postsIn, topicsIn } from '../../lib/posts';
+import { formatDate } from '../../lib/dates';
+import { areas } from '../../areas';
+
+const area = areas['clean-space'];
+const posts = await postsIn('clean-space');
+const topics = await topicsIn('clean-space');
+const earlier = (await getCollection('archive', (entry) => entry.id.startsWith('clean-space') || entry.id === 'game-loop')).sort(
+	(a, b) => a.data.pubDate.valueOf() - b.data.pubDate.valueOf(),
+);
+---
+
+<BaseLayout title={area.title} description={area.description} noindex={posts.length === 0}>
+	<h1>{area.title}</h1>
+	<p class="post-meta">
+		{area.description} <a href={area.feed}>RSS</a>
+	</p>
+	{posts.length > 0 ? <PostList posts={posts} /> : <p>Nothing here yet.</p>}
+	{
+		topics.length > 0 && (
+			<section class="related topic-list" aria-labelledby="topics-title">
+				<h2 id="topics-title">By topic</h2>
+				{topics.map(({ tag, posts: tagged }) => (
+					<>
+						<h3 id={`topic-${tag}`}>{tag}</h3>
+						<ul>
+							{tagged.map((post) => (
+								<li>
+									<a href={`/${post.id}/`}>{post.data.title}</a>
+								</li>
+							))}
+						</ul>
+					</>
+				))}
+			</section>
+		)
+	}
+	{
+		earlier.length > 0 && (
+			<section class="related" aria-labelledby="earlier-title">
+				<h2 id="earlier-title">From the first attempt</h2>
+				<ul>
+					{earlier.map((entry) => (
+						<li>
+							<a href={`/${entry.id}/`}>{entry.data.title}</a>{' '}
+							<time datetime={entry.data.pubDate.toISOString()}>{formatDate(entry.data.pubDate)}</time>
+						</li>
+					))}
+				</ul>
+			</section>
+		)
+	}
+</BaseLayout>

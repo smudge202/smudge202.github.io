@@ -15,6 +15,27 @@ export const publishedPosts = async () =>
 export const postsIn = async (section: Section) =>
 	(await publishedPosts()).filter((post) => post.data.section === section);
 
+export const sectionNeighbours = async (post: Post) => {
+	const oldestFirst = (await publishedPosts()).filter((other) => other.data.section === post.data.section).reverse();
+	const index = oldestFirst.findIndex((other) => other.id === post.id);
+	return {
+		previous: index > 0 ? oldestFirst[index - 1] : undefined,
+		next: index >= 0 && index < oldestFirst.length - 1 ? oldestFirst[index + 1] : undefined,
+	};
+};
+
+export const topicsIn = async (section: Section) => {
+	const posts = await postsIn(section);
+	const tags = [...new Set(posts.flatMap((post) => post.data.tags))].sort();
+	return tags.map((tag) => ({ tag, posts: posts.filter((post) => post.data.tags.includes(tag)) }));
+};
+
+export const moreOnTopics = async (post: Post) =>
+	(await topicsIn(post.data.section))
+		.filter(({ tag }) => post.data.tags.includes(tag))
+		.map(({ tag, posts }) => ({ tag, posts: posts.filter((other) => other.id !== post.id) }))
+		.filter(({ posts }) => posts.length > 0);
+
 export const seriesParts = async (post: Post) =>
 	post.data.series
 		? (await getCollection('posts', (other) => other.data.series === post.data.series && (import.meta.env.DEV || !other.data.draft || other.id === post.id))).sort(
