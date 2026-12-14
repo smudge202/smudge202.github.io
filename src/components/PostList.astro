@@ -1,23 +1,54 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import { formatDate } from '../lib/dates';
+import { seriesParts } from '../lib/posts';
+import { series } from '../series';
 
 interface Props {
 	posts: CollectionEntry<'posts'>[];
 }
 
 const { posts } = Astro.props;
+
+const entries = await Promise.all(
+	posts.map(async (post) => {
+		const parts = await seriesParts(post);
+		const part = parts.findIndex((other) => other.id === post.id) + 1;
+		return {
+			post,
+			seriesLine: post.data.series && part > 0 ? `Part ${part} of ${parts.length}: ${series[post.data.series].title}` : undefined,
+		};
+	}),
+);
 ---
 
 <ol class="post-list">
 	{
-		posts.map((post) => (
+		entries.map(({ post, seriesLine }) => (
 			<li>
 				<time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
 				<h2>
 					<a href={`/${post.id}/`}>{post.data.title}</a>
 				</h2>
 				<p>{post.data.description}</p>
+				{(seriesLine || post.data.tags.length > 0) && (
+					<div class="post-list-meta">
+						{seriesLine && (
+							<a class="series-line" href={`/${post.id}/#series`}>
+								{seriesLine}
+							</a>
+						)}
+						{post.data.tags.length > 0 && (
+							<ul class="tags">
+								{post.data.tags.map((tag) => (
+									<li>
+										<a href={`/tags/${tag}/`}>{tag}</a>
+									</li>
+								))}
+							</ul>
+						)}
+					</div>
+				)}
 			</li>
 		))
 	}
