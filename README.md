@@ -25,8 +25,9 @@ npm run build    # static site in dist/
 A post goes live when its `pubDate` arrives, so a post can be committed ahead and dated for a
 future day. The deploy workflow also runs daily at 07:00 UTC to publish whatever is due. On
 Sundays it opens a "Fewer than two posts queued for the coming week" issue when fewer than two
-posts are dated within the following seven days. `node scripts/queue-check.mjs 7 2` runs the same
-check locally. `npm run dev` shows future and draft posts.
+`dev` posts are dated within the following seven days; other sections keep their own cadence and
+are not counted. `node scripts/queue-check.mjs 7 2` runs the same check locally, and a third
+argument checks another section (`node scripts/queue-check.mjs 14 1 clean-space`). `npm run dev` shows future and draft posts.
 
 A post that is still `draft: true` or dated in the future is a **preview**: it is built at its usual `/<slug>/` URL so the link can be shared for review, but it carries `noindex`, a "not yet published" banner and no comments, and it stays off the home page, the feed and the sitemap. Anyone with the link can read it, and the repository is public anyway, so anything nobody should see belongs outside `src/content/posts`. HTML comments in posts are stripped from the built pages.
 
