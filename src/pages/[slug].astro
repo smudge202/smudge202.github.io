@@ -43,7 +43,7 @@ const partNumber = parts.findIndex((part) => part.id === entry.id) + 1;
 const related = kind === 'post' ? await relatedPosts(entry) : [];
 const card = kind === 'post' ? cardPath(await cardFor(entry)) : undefined;
 const area = kind === 'post' && isArea(entry.data.section) ? areas[entry.data.section] : undefined;
-const neighbours = area && kind === 'post' ? await sectionNeighbours(entry) : {};
+const neighbours = area && kind === 'post' ? await sectionNeighbours(entry) : { previous: undefined, next: undefined };
 const topics = area && kind === 'post' ? await moreOnTopics(entry) : [];
 ---
 
