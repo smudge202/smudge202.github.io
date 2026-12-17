@@ -55,7 +55,7 @@ The quickest way to a distance is to assume a class for everything. Let the same
 
 ![Five days of looks with every contact assumed to be a 20 km rock: beliefs cluster beyond the true positions, Mars sits alone near 100,000 km, and a column of faint false alarms lines the far edge](../../assets/clean-space/clean-space-classified-badly.png)
 
-Mars is far brighter than any 20 km rock, but the model assumes that it's one anyway, and the only way a 20 km rock could look that bright is to be about 120,000 km away rather than half an AU. It's the lone dot at the far left, and its truth is the marker on the same row near 0.5 AU. The craft loses it and finds it anew at every one of its 187 looks, because a rock that close should swing across the sky as the craft moves, and Mars stubbornly stays put. I'll admit that 187 rebirths made me laugh. They also showed an obvious hole in our classification, and plugging it is why a contact nobody has classified claims no distance at all, as in the first picture.
+Mars is far brighter than any 20 km rock, but the model assumes that it's one anyway, and the only way a 20 km rock could look that bright is to be about 120,000 km away rather than half an AU. It's the lone dot at the far left, and its truth is the marker on the same row near 0.5 AU. The craft loses it and finds it anew at every one of its 187 looks, because a rock that close should swing across the sky as the craft moves, and Mars stubbornly stays put. I'll admit that 187 rebirths made me laugh. They also showed an obvious hole in my classification, and plugging it is why a contact nobody has classified claims no distance at all, as in the first picture.
 
 The column of dots hard against the right-hand edge is noise. Each is a false alarm, and they're all about equally faint, so the 20 km assumption puts every one of them at the single distance where such a rock would look that faint. The craft can't just drop them as noise, though. A sighting that faint could just as easily be a much larger rock much further away, so they're held as *tentative*, not yet established, until later looks either see them again or don't. The problem isn't what the sensor read. It's the model's naive one-size-fits-all guess.
 
@@ -109,7 +109,7 @@ That also means that you don't have to take my models' word for anything. A play
 
 None of this is free, and every bit of it has hurt. Deciding whether two sightings are the same object is a whole field of study, and it's the hard part. And because no part of the game checks whether a belief is right, testing it needs the view every picture above was drawn from. That view exists for me as the developer, and it will (hopefully) never reach a player.
 
-The nastiest problem I came across whilst putting this post together was a craft that grew more confident about Mars, and further from the truth, the more often it looked. With a look every six hours, its belief sat about 3 deviations out. With a look every 39 minutes, that rose to 8.6. Plenty of suspects were ruled out along the way, the test itself included. What settled it was running [Stone Soup](https://stonesoup.readthedocs.io/), an open-source tracking framework, over the same sightings. It was overconfident too, but more looks made it *better*, so getting worse with more looks was ours alone. Fortunately, this issue was resolved after a little face-desk-banging.
+The nastiest problem I came across whilst putting this post together was a craft that grew more confident about Mars, and further from the truth, the more often it looked. With a look every six hours, its belief sat about 3 deviations out. With a look every 39 minutes, that rose to 8.6. Plenty of suspects were ruled out along the way, the test itself included. What settled it was running [Stone Soup](https://stonesoup.readthedocs.io/), an open-source tracking framework, over the same sightings. It was overconfident too, but more looks made it *better*, so getting worse with more looks was my own fault. Fortunately, this issue was resolved after a little face-desk-banging.
 
 ## In practice
 
@@ -121,7 +121,7 @@ $$
 N = \left\lceil \frac{2\pi\,(1 - \cos\theta)}{(n\,p)^2} \right\rceil
 $$
 
-One look then takes $N \times (t_\text{exposure} + t_\text{readout})$. With $\theta = 0.3$ rad, $n = 1024$ and $p$ at Nyquist sampling for a 0.1 m² aperture at 11 µm, $N$ comes to 1,127, and $1{,}127 \times 2.06\,\text{s}$ is 38.7 minutes. The chip size and readout time are borrowed from WISE ([Wright et al. 2010, *The Wide-field Infrared Survey Explorer (WISE)*, AJ 140, 1868](https://arxiv.org/abs/1008.0031)), and the 1 s exposure is ours, so the sweep time is grounded in a real instrument rather than measured on one.
+One look then takes $N \times (t_\text{exposure} + t_\text{readout})$. With $\theta = 0.3$ rad, $n = 1024$ and $p$ at Nyquist sampling for a 0.1 m² aperture at 11 µm, $N$ comes to 1,127, and $1{,}127 \times 2.06\,\text{s}$ is 38.7 minutes. The chip size and readout time are borrowed from WISE ([Wright et al. 2010, *The Wide-field Infrared Survey Explorer (WISE)*, AJ 140, 1868](https://arxiv.org/abs/1008.0031)), and the 1 s exposure is my own choice, so the sweep time is grounded in a real instrument rather than measured on one.
 
 ### When two points become one
 
