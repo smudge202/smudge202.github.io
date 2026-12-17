@@ -4,6 +4,7 @@ description: Most space games know where everything is and decide how much of it
 pubDate: 2027-02-01
 tags: [sensors, beliefs]
 section: clean-space
+math: true
 draft: true
 ---
 

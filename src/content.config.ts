@@ -15,6 +15,7 @@ const posts = defineCollection({
 		section: z.enum(['dev', 'personal', 'clean-space']).default('dev'),
 		series: z.enum(seriesIds).optional(),
 		draft: z.boolean().default(false),
+		math: z.boolean().default(false),
 	}),
 });
 
