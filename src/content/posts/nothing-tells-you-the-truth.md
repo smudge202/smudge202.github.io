@@ -18,7 +18,7 @@ I'll admit that this was never really a "decision". I played Eve Online for abou
 
 I've been obsessed with the idea of this game for over a decade, and two things I've wanted from the very start are the chance to deceive another player and the chance to sneak up on one. For the longest time I didn't know whether either was possible, because there's effectively no fog in space. Unless something is physically behind something else, it felt like a big enough sensor would simply always know where everything was. Putting real sensors and real physics in, it turns out, has been opening up opportunities on both fronts (in my entirely biased opinion).
 
-A sensor sees light, not objects. In Clean Space, a passive sensor, the kind that only listens, gets light arriving from a direction at a particular moment, and how bright it was in each of the colour bands the sensor was built to see, and nothing more. Nobody tells it how far away the source is, how fast it's moving, or what it is. Brightness hints at distance, if you're willing to guess how bright the thing really is. Colour hints at temperature, but everything in one pixel reads as a single blend, and a rock somebody has heated looks a lot like a radiator.
+A sensor sees light, not objects. In Clean Space, a passive sensor, the kind that only listens, gets light arriving from a direction at a particular moment, and how bright it was in each of the colour bands the sensor was built to see, and nothing more. Nobody tells it how far away the source is, how fast it's moving, or what it is. Brightness hints at distance, if you're willing to guess how bright the thing really is. Colour hints at temperature, but everything in one pixel reads as a single blend, and the sunlit side of a perfectly ordinary rock can look a lot like a radiator.
 
 Light also takes time to arrive. Across the distances of a solar system that's minutes, sometimes hours, so whatever you're looking at is where it *was*, not where it is now. A sensor has no way of telling you how old the light is either. Working that out is part of the conclusion too.
 
@@ -40,11 +40,11 @@ Every picture below comes from a recorded run of the engine, drawn by a view tha
 
 ### Nobody has guessed yet
 
-After its very first look, a craft coasting towards the asteroid belt holds 260 contacts. Not one of them has a distance yet. Brightness only becomes a range once you know what kind of thing you're looking at, its *class*, and so far nothing has told the craft the class of any of them. So each contact is a line, from about 7.5 million km out to 5 AU, with every distance along it as likely as any other. The 225 objects really out there sit somewhere along their lines.
+After its very first look, a craft coasting towards the asteroid belt holds 265 contacts. Not one of them has a distance yet. Brightness only becomes a range once you know what kind of thing you're looking at, its *class*, and so far nothing has told the craft the class of any of them. So each contact is a line, from about 7.5 million km out to 5 AU, with every distance along it as likely as any other. The 225 objects really out there sit somewhere along their lines.
 
-![Side view of 260 contacts after one look, each a flat line from about 7.5 million km to 5 AU, with the true positions of 225 objects scattered between 1 and 4 AU](../../assets/clean-space/clean-space-unclassified.png)
+![Side view of 265 contacts after one look, each a flat line from about 7.5 million km to 5 AU, with the true positions of 225 objects scattered between 1 and 4 AU](../../assets/clean-space/clean-space-unclassified.png)
 
-203 of those contacts are already *established*, after a single sighting each. That sounds like a contradiction, but established only means that the craft is satisfied that a contact isn't noise, and a bright enough sighting can't be. It says nothing about how far away a contact is, or what kind of object it might be.
+224 of those contacts are already *established*, after a single sighting each. That sounds like a contradiction, but established only means that the craft is satisfied that a contact isn't noise, and a bright enough sighting can't be. It says nothing about how far away a contact is, or what kind of object it might be.
 
 One more look, 39 minutes later, already rules out the near distances. The craft has moved around 71,000 km in that time, and anything close would have shifted against the background far more than it did.
 
@@ -52,11 +52,11 @@ One more look, 39 minutes later, already rules out the near distances. The craft
 
 I learned this one the hard way. At one stage every rock in the belt really was 20 km across, laid out in a very obvious grid. There's no *random* in Clean Space (everything is deterministic, which is a chapter unto itself), so when the grid started to bother me, I built a seeded generator for realistic rocks and orbits. The first render afterwards looked great, with not a grid in sight, but every distance was off. The rocks had changed size, and the model was still assuming 20 km.
 
-The quickest way to a distance is to assume a class for everything. Let the same craft keep looking for five days, with a model that calls everything a 20 km rock, and it hands back distances, confidently. Most rocks in the belt are smaller than that, so their faintness is read as distance, and they land at a median of 1.9 times further away than they really are.
+The quickest way to a distance is to assume a class for everything. Let the same craft keep looking for five days, with a model that calls everything a 20 km rock, and it hands back distances, confidently. That model is wrong about two things at once. Most rocks in the belt are smaller than 20 km, so they're fainter than it expects, which on its own would put them too far away. But it also assumes that every rock sits at an even 175 K, and the side facing the Sun is far warmer than that, and so far brighter, which drags them back too near. The two mistakes partly cancel each other out, and the answer is *still* wrong. The typical rock lands at about four fifths of its true distance.
 
-![Five days of looks with every contact assumed to be a 20 km rock: beliefs cluster beyond the true positions, Mars sits alone near 100,000 km, and a column of faint false alarms lines the far edge](../../assets/clean-space/clean-space-classified-badly.png)
+![Five days of looks with every contact assumed to be a 20 km rock: most beliefs fall short of the true positions, Mars sits alone near 80,000 km, and a column of faint false alarms lines the far edge](../../assets/clean-space/clean-space-classified-badly.png)
 
-Mars is far brighter than any 20 km rock, but the model assumes that it's one anyway, and the only way a 20 km rock could look that bright is to be about 120,000 km away rather than half an AU. It's the lone dot at the far left, and its truth is the marker on the same row near 0.5 AU. The craft loses it and finds it anew at every one of its 187 looks, because a rock that close should swing across the sky as the craft moves, and Mars stubbornly stays put. I'll admit that 187 rebirths made me laugh. They also showed an obvious hole in my classification, and plugging it is why a contact nobody has classified claims no distance at all, as in the first picture.
+Mars is far brighter than any 20 km rock, but the model assumes that it's one anyway, and the only way a 20 km rock could look that bright is to be about 80,000 km away rather than half an AU. It's the lone dot at the far left, and its truth is the marker on the same row near 0.5 AU. The craft loses it and finds it anew at roughly every other one of its 187 looks, because a rock that close should swing across the sky as the craft moves, and Mars stubbornly stays put. I'll admit that the endless rebirths made me laugh. They also showed an obvious hole in my classification, and plugging it is why a contact nobody has classified claims no distance at all, as in the first picture.
 
 The column of dots hard against the right-hand edge is noise. Each is a false alarm, and they're all about equally faint, so the 20 km assumption puts every one of them at the single distance where such a rock would look that faint. The craft can't just drop them as noise, though. A sighting that faint could just as easily be a much larger rock much further away, so they're held as *tentative*, not yet established, until later looks either see them again or don't. The problem isn't what the sensor read. It's the model's naive one-size-fits-all guess.
 
@@ -64,9 +64,9 @@ The column of dots hard against the right-hand edge is noise. Each is a false al
 
 Guessing a class isn't the only way to a distance. The other is to move. The chart below follows one contact, which nobody has classified, through 38 sightings, and the band is the spread of distances the craft holds for it.
 
-![Believed distance of one unclassified contact over 24 hours: a wide band from about 1.3 to 4 AU that barely narrows until our 1 km/s burn at 12 hours, after which it swings out, then closes on the true distance of about 2.6 AU](../../assets/clean-space/clean-space-parallax.png)
+![Believed distance of one unclassified contact over 24 hours: a wide band from about 1.3 to 4 AU that barely narrows until our 1 km/s burn at 12 hours, after which it swings out, then closes on the true distance of about 2.5 AU](../../assets/clean-space/clean-space-parallax.png)
 
-Whilst both our craft and the contact coast, the band barely narrows. Something moving at a velocity the craft doesn't know can explain the way its bearing changes at any distance, which is the classic limit of tracking by bearings alone. Distance only becomes measurable once the observer changes its own velocity, so our craft fires its engine between two looks, changing its velocity by 1 km/s across its line of sight, and the band closes on the truth. It isn't instant either. For the next few looks the belief swings further out, dips below the truth once, then settles. That's parallax, bought with fuel.
+Whilst both our craft and the contact coast, the band barely narrows. Something moving at a velocity the craft doesn't know can explain the way its bearing changes at any distance, which is the classic limit of tracking by bearings alone. The craft's best guess even creeps outward, straight past the truth and out the other side, and it has no way of knowing. Distance only becomes measurable once the observer changes its own velocity, so our craft fires its engine between two looks, changing its velocity by 1 km/s across its line of sight, and the band closes on the truth. It isn't instant either. For the next few looks the belief swings further out, drops below the truth, then climbs back towards it. That's parallax, bought with fuel.
 
 When I added that burn, I told a friend that I'd never come across the idea in hard sci-fi, which is odd, because I've read a tonne of it. Their reply was that it follows logically. At any scale, ranging something of unknown size and shape takes enough of a sweep to see it from two directions. It makes total sense. I'd just never done the 2+2, and the first hard sci-fi to use parallax to firm up a track will be getting a good review from me.
 
@@ -80,11 +80,11 @@ Our craft watches two others, with identical radiators, cross paths 10 m/s apart
 
 The longer it's been since a belief was last seen, the redder it's drawn, and Contact 3, the blend, is the stalest in the picture. Our craft last saw it whilst the pair was still one point of light, just before they parted, 2.6 hours ago. It still believes in it all the same. That's three established contacts on two craft, and nothing links any of them to the two it held before. Established means "not noise", never "the same object as before".
 
-Next, another craft, 4.4 million km from ours, passes in front of a 106 km rock 1.6 AU away. I classified both contacts correctly after the first look, one as a craft and one as a rock. At the pass the two blur into a single sighting, and its colour reads 190 K, a slightly warm rock. The rock is really 173 K, and the other craft's radiators 300 K. That craft's own contact simply isn't seen at this look.
+Next, another craft, 4.4 million km from ours, passes in front of a 106 km rock 1.6 AU away. I classified both contacts correctly after the first look, one as a craft and one as a rock. At the pass the two blur into a single sighting, and its colour reads 273 K. The other craft's radiators are at 300 K, but nothing about 273 K gives them away. A sensor sees the sunlit side of a rock, and half of the established contacts in the very first picture read within 20 degrees of that. It's one more slightly warm rock in a belt full of them, and that craft's own contact simply isn't seen at this look.
 
-![A craft hidden by a rock: Contact 1, the rock, seen just now at 0.31 AU reading 190 K, beside Contact 2, the craft, unseen for 39 minutes, with one green marker for both objects](../../assets/clean-space/clean-space-hidden-craft.png)
+![A craft hidden by a rock: Contact 1, the rock, seen just now at 0.10 AU reading 273 K, beside Contact 2, the craft, unseen for 39 minutes, with one green marker for both objects](../../assets/clean-space/clean-space-hidden-craft.png)
 
-The single green marker is both of them, less than a hundredth of an arcsecond apart. The rock's contact is wrong as well. It reads 0.31 AU against a true 1.59, because the rock is five times wider than a rock is presumed to be, so its brightness puts it far too near. Its belief sits beside the marker rather than on it, too. A rock at 0.31 AU should drift across the sky faster than this one does, so our craft trusts its own prediction over the sighting, and ends up confidently wrong about both where the rock is and how far away.
+The single green marker is both of them, less than a hundredth of an arcsecond apart. The rock's contact is wrong as well. It reads 0.10 AU against a true 1.59, because the rock is five times wider than a rock is presumed to be, and warmer by day, so its brightness puts it far too near. Its belief sits beside the marker rather than on it, too. A rock at 0.10 AU should drift across the sky faster than this one does, so our craft trusts its own prediction over the sighting, and ends up confidently wrong about both where the rock is and how far away.
 
 Finally, another craft that has been coasting makes a 1 km/s burn across our line of sight, somewhere between two of our looks. Our craft knew where to expect it, the dashed circle, and it turns up well outside that.
 
@@ -132,16 +132,7 @@ The engine splits a blend exactly at that limit. That's the design's own approxi
 
 ### What a blend's colour reads
 
-With two bands, at 4-5 µm and 10-12 µm, a craft's radiators (10,000 m² at 300 K, 4.4 million km away) in front of a 173 K rock 1.59 AU away read as follows:
-
-| Rock | Rock against craft, 10-12 µm | Blend reads |
-|---|---|---|
-| 10 km | 0.44× | 283 K |
-| 20 km | 1.74× | 258 K, neither |
-| 106 km, the hidden craft above | 49× | 190 K |
-| 200 km | 174× | 179 K, a rock |
-
-Those come from Planck's law, counted in photons and integrated over each band, with the rock radiating from its whole surface and the ratio between the two bands mapped back to one temperature. Telling a blend from one body takes three bands or more, and signal to spare.
+The sensor in these pictures has two bands, at 4-5 µm and 10-12 µm. The photons of everything in the blend are added together in each band, and the ratio between the two totals maps back to a single temperature. For the hidden craft above, 300 K radiators in front of a 106 km rock come out at 273 K. Nothing in that one number says that two objects went into it. Telling a blend from one body takes three bands or more, and signal to spare.
 
 ### Why one more look rules out the near distances
 
