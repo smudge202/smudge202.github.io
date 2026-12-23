@@ -10,6 +10,7 @@ import { remarkStripComments } from './src/remark-strip-comments.mjs';
 import { remarkLiveLinks } from './src/remark-live-links.mjs';
 import { remarkCodeTabs } from './src/remark-code-tabs.mjs';
 import { remarkInPractice } from './src/remark-in-practice.mjs';
+import { remarkWorkbenchCaptions } from './src/remark-workbench-captions.mjs';
 
 const lastModified = postLastModified();
 const hiddenFromSitemap = [...archivedPaths, ...previewPaths()];
@@ -33,7 +34,7 @@ export default defineConfig({
 	],
 	markdown: {
 		processor: unified({
-			remarkPlugins: [remarkLiveLinks, remarkStripComments, remarkCodeTabs, remarkInPractice, remarkMath],
+			remarkPlugins: [remarkLiveLinks, remarkStripComments, remarkCodeTabs, remarkInPractice, remarkWorkbenchCaptions, remarkMath],
 			rehypePlugins: [rehypeKatex],
 		}),
 		shikiConfig: {
